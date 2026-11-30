@@ -15,14 +15,14 @@ permissions:
 
 env:
   REGISTRY: ghcr.io
-  IMAGE_NAME: krakend/k8s-operator
+  IMAGE_NAME: ${{ github.repository }}
 
 jobs:
   release:
     name: Release
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -36,17 +36,17 @@ jobs:
           release_branches: main
 
       - name: Log in to GHCR
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
 
       - name: Build and push image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: operator
           push: true
@@ -55,7 +55,7 @@ jobs:
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
           labels: |
             org.opencontainers.image.version=${{ steps.version.outputs.new_version }}
-            org.opencontainers.image.source=https://github.com/krakend/k8s-operator
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
           platforms: linux/amd64
           build-args: |
             VERSION=${{ steps.version.outputs.new_version }}
@@ -90,7 +90,7 @@ jobs:
           fi
 
       - name: Release Helm chart
-        uses: helm/chart-releaser-action@v1.7.0
+        uses: helm/chart-releaser-action@v1.9.0
         with:
           charts_dir: charts
           skip_existing: true
@@ -98,7 +98,7 @@ jobs:
           CR_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
 
       - name: Create GitHub release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ steps.version.outputs.new_tag }}
           name: ${{ steps.version.outputs.new_tag }}
