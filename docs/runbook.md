@@ -296,37 +296,43 @@ The status also lists, each at most 20 entries with messages cut at 256 bytes:
 When a sync fails before its endpoint writes, these lists stay as the last sync
 that reached the writes recorded them.
 
-## ReadMe Publishing (postRestartJob)
+## Example: Publishing the OpenAPI Spec (postRestartJob)
 
-The three gateway CRs in `AppCluster-Infrastructure` (dev, preprod, and prod
-`api-gateway`) use `spec.postRestartJob` to publish the gateway's OpenAPI
-spec to ReadMe after every restart, keeping the hosted API reference in sync
-with what's actually deployed.
+`spec.postRestartJob` runs a Job after every gateway restart. A common use is
+publishing the gateway's OpenAPI spec to a hosted API reference, here ReadMe
+via the `rdme` CLI, so the docs match what is actually deployed.
+
+Bake the tooling into the image rather than installing it at runtime: the Job
+container runs with a read-only root filesystem (see docs/upgrade-guide.md
+`v0.13.4 — postRestartJob hardening`).
 
 | Component | Value |
 |---|---|
-| Image | `mycarrieracr.azurecr.io/ci/rdme-publisher:<yy>.<ww>.<sha>` |
-| Source | `ITM.Docker.Images` — `ci/rdme-publisher/` |
-| Baked entrypoint | `/usr/local/bin/publish-openapi.sh` |
+| Image | an image of your own with `rdme` and the publish script baked in |
+| Baked entrypoint | e.g. `/usr/local/bin/publish-openapi.sh` |
 | CR `script` | 2-line stub: `exec /usr/local/bin/publish-openapi.sh` |
 
 ### Environment contract
+
+The example script reads these variables. Set them in the CR's
+`spec.postRestartJob.env` or `spec.postRestartJob.envFrom`; the operator
+injects none of them itself:
 
 | Variable | Purpose |
 |---|---|
 | `GATEWAY_NAME` | Gateway Service name — with `GATEWAY_NAMESPACE` and `OPENAPI_PORT` it forms the in-cluster fetch URL `http://$GATEWAY_NAME.$GATEWAY_NAMESPACE.svc.cluster.local:$OPENAPI_PORT/openapi.json` |
 | `GATEWAY_NAMESPACE` | Namespace the gateway runs in |
 | `OPENAPI_PORT` | Port the gateway serves its OpenAPI spec on |
-| `RDME_BRANCH` | Target ReadMe version (see mapping table below) |
-| `RDME_KEY` | ReadMe API key, injected via the banzaicloud Vault webhook annotations — never set as a plain env value |
+| `RDME_BRANCH` | Target ReadMe version — use one per environment |
+| `RDME_KEY` | ReadMe API key, read from a Secret (`env[].valueFrom.secretKeyRef` or `envFrom`) — never set as a plain `value`. A Secret reference needs a writer who may create pods in the namespace (see *Admission refuses a post-restart Job with `403 Forbidden`*) |
 
 **Slug is the upsert identity key.** Uploading with the same `--slug` value
 UPDATES the existing ReadMe definition; a different slug — including one
 that changes only because it was omitted — creates a NEW, duplicate
 definition silently. With `--slug` omitted, `rdme` derives the slug from the
 file argument, so uploading `/tmp/openapi.json` yields the slug
-`tmpopenapi.json`. This happened once and left a stray duplicate definition
-in the ReadMe `v0` branch. The upload MUST always pin `--slug=openapi.json`
+`tmpopenapi.json` and leaves a stray duplicate definition next to the real
+one. The upload MUST always pin `--slug=openapi.json`
 explicitly. **Health signal:** the job log line "successfully **updated**"
 means the publish landed correctly; "successfully **created**" means the
 slug drifted and a new duplicate definition was just created — investigate
@@ -356,19 +362,6 @@ HTTPS handler against the default busybox sidecar, an off-pod `host`, no
 handler), but it cannot validate an `exec` handler — the sidecar has a
 read-only root filesystem and only busybox binaries, so an exec probe that
 writes to disk or calls a missing binary will fail every check.
-
-### ReadMe mapping
-
-| ReadMe branch | Gateway environment |
-|---|---|
-| `v0` | dev |
-| `v0.2` | preprod |
-| `v1.0` | prod |
-
-ReadMe project id: `676076b78e57b80044fa3114`. Definitions are managed at
-dash.readme.com → version switcher → **Settings** → **API Definitions**. The
-published definition powers the docs site's top-nav **API Reference**
-button.
 
 ### Forcing a re-publish
 
@@ -860,8 +853,8 @@ and the other `podAnnotations` are never reviewed.
 **Resolution:** Have a user who may create pods in the namespace make the
 change, or grant the requester (for a GitOps controller, its ServiceAccount)
 `create` on `pods` in that namespace. Or drop the field: use the gateway's
-ServiceAccount, keep the default security context, and inject secrets by another route (for example the Vault
-annotations the ReadMe publisher uses). A `500` with `reviewing the requester's
+ServiceAccount, keep the default security context, and inject secrets by another route (for example the pod
+annotations of a secret injector such as the Vault Agent Injector). A `500` with `reviewing the requester's
 access` instead means the review itself failed: check that the operator's role
 has `create` on `subjectaccessreviews`.
 
@@ -1138,8 +1131,8 @@ kubectl get events --field-selector involvedObject.name=<name>
   `Accepted=False` with reason `EndpointConflict` (or `PartiallyAccepted`),
   `status.conflicts` names the stale endpoint as winner, an `EndpointConflict`
   Warning fires, and the AutoConfig reads `EndpointsNotReady`. The moved route
-  is not served until the cause of the API server's 422 is fixed; this is the
-  accepted write-time remainder. When the rejection is already recorded, the
+  is not served until the cause of the API server's 422 is fixed; this is a
+  known limit of the write-time check. When the rejection is already recorded, the
   sibling is held instead.
 - A rename shows the same conflict briefly without any rejection: between the
   sibling's write and the stale delete the gateway renders the mixed state, the

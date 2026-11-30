@@ -1052,8 +1052,8 @@ func TestGatewayValidator_DragonflyPodScopeRunAsUserZeroContainerOptOutRejected(
 // runAsNonRoot:true (a hard, explicit acknowledgment that root is NOT
 // wanted) while root is requested via pod-scope runAsUser:0, and a
 // container-scope runAsNonRoot:false tries to opt out on the pod's behalf.
-// Before this fix the container-scope opt-out masked this self-contradiction
-// entirely; it must now be rejected — the container's opt-out cannot
+// The container-scope opt-out must not mask this self-contradiction; it is
+// rejected — the container's opt-out cannot
 // override the pod's own explicit, contradictory assertion.
 func TestGatewayValidator_DragonflyPodScopeRunAsUserZeroExplicitTrueContainerOptOutRejected(t *testing.T) {
 	gw := &v1alpha1.KrakenDGateway{

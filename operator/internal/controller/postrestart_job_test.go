@@ -185,7 +185,7 @@ func TestReconcilePostRestartJob_CreatesWhenConverged(t *testing.T) {
 		t.Fatalf("status checksum not recorded: got %q want %q", gw.Status.LastPostRestartJobChecksum, wantChecksum)
 	}
 
-	// review id 3805157450 (#4): the PostRestartJobSkipped condition must
+	// The PostRestartJobSkipped condition must
 	// reflect the last decision (False here — a Job WAS created), not only
 	// ever be set to True.
 	found := false
@@ -226,8 +226,8 @@ func TestReconcilePostRestartJob_SkipsWhenNotConverged(t *testing.T) {
 
 // TestReconcilePostRestartJob_NotYetConvergedPreservesConditions covers the
 // not-yet-converged early return's documented behavior (see the comment
-// above the Deployment Get in reconcilePostRestartJob, review id 3807285652
-// #7): unlike the disabled/unconfigured guard (which actively REMOVES the
+// above the Deployment Get in reconcilePostRestartJob): unlike the
+// disabled/unconfigured guard (which actively REMOVES the
 // PostRestartJobSkipped/ROFS conditions), the not-yet-converged branch must
 // leave conditions set by a prior, already-converged revision untouched —
 // clearing or flipping them here would flicker the conditions away and back
@@ -324,7 +324,7 @@ func TestReconcilePostRestartJob_Idempotent(t *testing.T) {
 		t.Fatalf("expected exactly one job (idempotent), got %d", len(jobs.Items))
 	}
 
-	// review id 3811443603 (#7): the exists-branch must report
+	// The exists-branch must report
 	// ReasonPostRestartJobAdopted, not ReasonPostRestartJobCreated —
 	// nothing was actually created this reconcile.
 	found := false
@@ -346,7 +346,7 @@ func TestReconcilePostRestartJob_Idempotent(t *testing.T) {
 }
 
 // TestReconcilePostRestartJob_AdoptsExistingFailedJobWithDistinctMessage
-// covers review id 3811443603 (#7): when the exists-branch of
+// covers adopting a FAILED Job: when the exists-branch of
 // reconcilePostRestartJob adopts a Job that is already FAILED — the
 // interrupted-recreate scenario, where reconcileExistingPostRestartRevision
 // cleared gw.Status.LastPostRestartJobChecksum before a Delete that then
@@ -411,8 +411,8 @@ func TestReconcilePostRestartJob_AdoptsExistingFailedJobWithDistinctMessage(t *t
 	}
 }
 
-// TestReconcilePostRestartJob_SkipsRecreateAfterTTLGC covers nhig root
-// cause 1: TTLSecondsAfterFinished GC's the finished Job object, but the
+// TestReconcilePostRestartJob_SkipsRecreateAfterTTLGC covers the case where
+// TTLSecondsAfterFinished GC's the finished Job object, but the
 // gateway's status already recorded that this exact (config, spec)
 // revision ran. The reconciler must NOT recreate (and thus not re-execute)
 // the Job purely because the object disappeared.
@@ -459,9 +459,9 @@ func TestReconcilePostRestartJob_SkipsRecreateAfterTTLGC(t *testing.T) {
 }
 
 // TestReconcilePostRestartJob_StaleOldFormatStatusTriggersRerun covers
-// review id 3804144463 (#10): the actual day-one upgrade state is a
+// the actual day-one upgrade state: a
 // non-empty, non-matching gw.Status.LastPostRestartJobChecksum — a bare
-// 64-char config checksum written by <= v0.13.3, before this PR's combined
+// 64-char config checksum written by <= v0.13.3, before the combined
 // (config + postRestartJob-spec projection) checksum format existed. On the
 // first reconcile after upgrading, that stale value can never match the new
 // combined checksum, so a Job MUST be created and the status rewritten to
@@ -527,10 +527,9 @@ func TestReconcilePostRestartJob_DisabledSpec(t *testing.T) {
 	}
 }
 
-// TestReconcilePostRestartJob_DisabledSpecClearsStaleConditions covers
-// review id 3807285652 (#7): disabling postRestartJob (or never having it
-// configured) must clear any PostRestartJobSkipped / ROFS conditions a
-// PRIOR reconcile left behind while it WAS enabled — otherwise `kubectl
+// TestReconcilePostRestartJob_DisabledSpecClearsStaleConditions checks
+// that disabling postRestartJob (or never having it configured) clears any
+// PostRestartJobSkipped / ROFS conditions a PRIOR reconcile left behind while it WAS enabled — otherwise `kubectl
 // describe krakendgateway` would show a stale condition forever after the
 // user turns the feature off.
 func TestReconcilePostRestartJob_DisabledSpecClearsStaleConditions(t *testing.T) {
@@ -582,7 +581,7 @@ func setJobCondition(job *batchv1.Job, condType batchv1.JobConditionType) {
 }
 
 // TestReconcileExistingPostRestartRevision_SucceededKnobChangeSkips covers
-// review id 3805157426 (#2)'s no-over-trigger property: a SUCCEEDED Job for
+// the no-over-trigger property: a SUCCEEDED Job for
 // the current revision must NOT be re-created just because an operator
 // subsequently edits a checksum-excluded knob (backoffLimit here) — that is
 // exactly the over-trigger the projection-hash design was built to avoid.
@@ -643,7 +642,7 @@ func TestReconcileExistingPostRestartRevision_SucceededKnobChangeSkips(t *testin
 }
 
 // TestReconcileExistingPostRestartRevision_FailedSpecUnchangedSkips covers
-// review id 3805157426 (#2)'s loop-safety property: a persistently-failing
+// the loop-safety property: a persistently-failing
 // Job whose spec is UNCHANGED must NOT be re-created on every reconcile —
 // that would be an unbounded, silent retry loop.
 func TestReconcileExistingPostRestartRevision_FailedSpecUnchangedSkips(t *testing.T) {
@@ -689,7 +688,7 @@ func TestReconcileExistingPostRestartRevision_FailedSpecUnchangedSkips(t *testin
 }
 
 // TestReconcileExistingPostRestartRevision_FailedSpecChangedRecreates covers
-// review id 3805157426 (#2)'s failure-signal re-create: a FAILED Job for the
+// the failure-signal re-create: a FAILED Job for the
 // current revision IS re-created when the operator edits an execution-
 // affecting but checksum-excluded knob (backoffLimit here) — the Job's
 // identity checksum (and name) is unchanged, so this is a delete+re-create
@@ -759,10 +758,10 @@ func TestReconcileExistingPostRestartRevision_FailedSpecChangedRecreates(t *test
 	}
 }
 
-// TestReconcilePostRestartJob_ROFSConditionSetOnCreate covers review id
-// 3805157497 (#9): the ROFS informational condition must be set
+// TestReconcilePostRestartJob_ROFSConditionSetOnCreate checks that the ROFS
+// informational condition is set
 // unconditionally on Job creation, even when workingDir is left unset (the
-// prod case the admission-time warning misses, since that warning only
+// case the admission-time warning misses, since that warning only
 // fires when workingDir is overridden outside /tmp).
 func TestReconcilePostRestartJob_ROFSConditionSetOnCreate(t *testing.T) {
 	gw := makeGWWithJob("npm install -g rdme") // workingDir unset (default /tmp)
@@ -809,9 +808,9 @@ func TestReconcilePostRestartJob_DeploymentNotFound(t *testing.T) {
 	}
 }
 
-// TestReconcilePostRestartJob_ROFSConditionFalseWhenDisabled covers review
-// id 3807285633 (#3c): the ConditionFalse branch — an explicit
-// readOnlyRootFilesystem: false override (the documented prod escape hatch
+// TestReconcilePostRestartJob_ROFSConditionFalseWhenDisabled covers the
+// ConditionFalse branch — an explicit
+// readOnlyRootFilesystem: false override (the documented escape hatch
 // for scripts like `npm install -g`) must report the ROFS condition as
 // False with a message explaining the whole filesystem is writable, not
 // silently fall back to the True (hardened) message.
@@ -849,9 +848,9 @@ func TestReconcilePostRestartJob_ROFSConditionFalseWhenDisabled(t *testing.T) {
 }
 
 // TestReconcileExistingPostRestartRevision_StillRunningSkipsNoMutation
-// covers review id 3807285657 (#8): the running-Job skip branch
+// covers the running-Job skip branch
 // (postRestartJobFailed == false, postRestartJobSucceeded == false — i.e.
-// no terminal status.conditions at all) had no dedicated test. Mirrors
+// no terminal status.conditions at all). Mirrors
 // TestReconcileExistingPostRestartRevision_FailedSpecUnchangedSkips: the
 // Job must survive untouched (no delete/recreate), verified via
 // ResourceVersion.
@@ -902,9 +901,9 @@ func TestReconcileExistingPostRestartRevision_StillRunningSkipsNoMutation(t *tes
 }
 
 // TestPostRestartJobExecutionKnobsChanged_DefaultOnlyDiffDoesNotTrigger
-// covers review id 3807285637 (#4): a knob difference that comes ONLY from
-// comparing against an operator DEFAULT — not a user spec change — must
-// never be reported as "changed". The user's spec never sets BackoffLimit
+// checks that a knob difference that comes ONLY from
+// comparing against an operator DEFAULT — not a user spec change — is
+// never reported as "changed". The user's spec never sets BackoffLimit
 // (nil throughout), simulating a Job built under a PAST (or simply
 // different) operator default; only the actual EXISTING Job's stored value
 // differs from what the CURRENT default would produce.
@@ -922,8 +921,8 @@ func TestPostRestartJobExecutionKnobsChanged_DefaultOnlyDiffDoesNotTrigger(t *te
 }
 
 // TestReconcileExistingPostRestartRevision_CreateFailsAfterDeleteClearsChecksum
-// covers review id 3807285616 (#1a): if Create fails for a transient reason
-// AFTER a successful Delete during a failed-Job re-create, the persisted
+// covers a Create that fails for a transient reason
+// AFTER a successful Delete during a failed-Job re-create: the persisted
 // gw.Status.LastPostRestartJobChecksum must be cleared (flushed via
 // Status().Update BEFORE the error is returned) — otherwise the next
 // reconcile would find the Job gone but status still claiming this
@@ -997,7 +996,7 @@ func TestReconcileExistingPostRestartRevision_CreateFailsAfterDeleteClearsChecks
 }
 
 // TestReconcileExistingPostRestartRevision_RecreateToleratesAlreadyExists
-// covers review id 3807285616 (#1c): tolerating AlreadyExists on the
+// checks that tolerating AlreadyExists on the
 // recreate Create closes the background-delete propagation race
 // (DeletePropagationBackground returns as soon as the delete is accepted,
 // not once the Job object is actually gone), symmetric with the original

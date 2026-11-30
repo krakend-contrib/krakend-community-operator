@@ -190,8 +190,8 @@ func tenantEndpoint(ns, name, path, host string) *v1alpha1.KrakenDEndpoint {
 	}
 }
 
-// TestBlame_AdmissionAndTheControllerAgree runs the review rounds'
-// attribution attacks through both paths over one checker. An attacker's
+// TestBlame_AdmissionAndTheControllerAgree runs known attribution attacks
+// through both paths over one checker. An attacker's
 // stored endpoint makes its own check print text naming the victim's route.
 // Each object is judged on its own, so the text reaches only the attacker's
 // own verdict. The victim is served and can be written, and admission reaches

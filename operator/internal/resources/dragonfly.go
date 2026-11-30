@@ -228,7 +228,7 @@ func defaultDragonflyContainerSecurityContext() *corev1.SecurityContext {
 // mergeDragonflyPodSecurityContext merges a user-provided PodSecurityContext
 // on top of the hardened defaults via strategicMergeSecurityContext (see
 // mergeContainerSecurityContext in securitycontext.go for the general
-// rationale — the fsGroup:999/PVC-ownership incident (bd mycarrier-8qln),
+// rationale — the fsGroup:999/PVC-ownership hazard,
 // mirrored here for the Dragonfly scope per docs/upgrade-guide.md item 7).
 // Previously spec.dragonfly.podSecurityContext/containerSecurityContext were
 // a full-replace: setting any single field (e.g. runAsUser) silently

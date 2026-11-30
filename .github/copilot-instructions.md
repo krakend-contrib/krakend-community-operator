@@ -1,14 +1,12 @@
-# KrakenD Operator AI Development Instructions
+# KrakenD Operator Development Instructions
 
 ## CRITICAL: Read Project State First
 
-### At Session Start Before making ANY changes, read [.github/PROJECT_STATE.md](.github/PROJECT_STATE.md).
-- Understand current state, recent changes, and pending work
-- Review any in-progress items or architectural decisions
+### Before Starting
+Before making ANY changes, read [.github/PROJECT_STATE.md](.github/PROJECT_STATE.md):
 - Current implementation status and architecture
-- Domain-specific patterns (shadow mode, correlation ID flow, slip resolution)
-- Code examples and anti-patterns
-- Environment variable reference
+- Domain patterns (two-stage gateway reconcile, per-object validation and exclusion, single-writer status, the AutoConfig pipeline)
+- Architectural decisions and known issues
 
 ---
 
@@ -40,18 +38,21 @@ Follow TDD strictly: **Red → Green → Refactor**
 ### Code Quality
 - All code must pass `golangci-lint` with zero errors
 - No `//nolint` directives without explicit user approval
-- Minimum 80% test coverage required
+- Minimum 80% test coverage required (`operator/.testcoverage.yml`)
 
 ---
 
 ## Validation (Required Before Completion)
 
+Run from `operator/`:
+
 ```bash
-go fmt ./...
 go mod tidy
-golangci-lint run -c .github/.golangci.yml          # Zero errors required
-go test -v -race -coverprofile=coverage.out ./...   # 85%+ coverage required
-go build -o KrakenD-Operator ./operator/cmd/KrakenD-Operator
+make lint               # golangci-lint with ../.github/.golangci.yml, zero errors required
+make test               # runs manifests, generate, fmt and vet first
+go test -race -coverprofile=coverage.out -covermode=atomic ./internal/... ./api/... ./cmd/...   # 80%+ coverage required
+make verify-manifests   # generated CRDs, RBAC, webhook manifests and chart copies match source
+make build              # produces bin/manager from ./cmd
 ```
 
 ---
@@ -60,9 +61,8 @@ go build -o KrakenD-Operator ./operator/cmd/KrakenD-Operator
 
 **You MUST maintain `.github/PROJECT_STATE.md` as working memory for this project.**
 
-### At Session Start
-- **Read `.github/PROJECT_STATE.md`** to understand current state, recent changes, and pending work
-- Review any in-progress items or architectural decisions
+### Before Starting
+- **Read `.github/PROJECT_STATE.md`** to understand the current state and architectural decisions
 
 ### During Work
 Update PROJECT_STATE.md whenever:
@@ -76,33 +76,20 @@ Update PROJECT_STATE.md whenever:
 ```markdown
 # Project State — KrakenD Operator
 
-> **Last Updated:** [Date]
-> **Status:** [Brief current state summary]
-
 ## Overview
 [What this application does, key characteristics]
 
 ## Implemented Systems
-[Breakdown of completed functionality by component]
-
-## Recent Changes
-[What changed in recent sessions, new components/systems/patterns]
-
-## Current Focus
-[What's being worked on now, immediate next steps]
+[Breakdown of current functionality by component]
 
 ## Architectural Decisions
-[Key design choices made, rationale, tradeoffs]
+[Key design choices, rationale, tradeoffs]
 
 ## Technical Debt / Known Issues
 [Outstanding problems, things to fix later]
-
-## Next Steps (Not Yet Implemented)
-[Planned features, improvements, user requests pending]
 ```
 
 ### Update Discipline
 - Keep entries **concise but specific** (reference file paths, function names)
-- **Date entries** in Recent Changes section
-- Remove outdated items from "Next Steps" as they're completed
+- Describe the current state in the present tense; edit or remove an entry when the code changes instead of appending a history log
 - If PROJECT_STATE.md doesn't exist, **create it** with current project state

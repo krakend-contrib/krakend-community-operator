@@ -212,8 +212,8 @@ func TestBuildPostRestartJob_CustomSecurityContext(t *testing.T) {
 	}
 }
 
-// TestBuildPostRestartJob_SecurityContextMergesNotReplaces covers 8qln: a
-// user overriding only runAsUser (e.g. prod's uid0 for `npm install -g`)
+// TestBuildPostRestartJob_SecurityContextMergesNotReplaces checks that a
+// user overriding only runAsUser (e.g. uid 0 for `npm install -g`)
 // must NOT discard the hardened defaults for fields they did not set.
 func TestBuildPostRestartJob_SecurityContextMergesNotReplaces(t *testing.T) {
 	gw := &v1alpha1.KrakenDGateway{
@@ -452,8 +452,8 @@ func TestMergePodSecurityContext_RootUserDropsInheritedRunAsNonRoot(t *testing.T
 
 // TestMergePodSecurityContext_RootUserWithExplicitRunAsNonRootHonored
 // verifies the escape hatch this fixup relies on: a user who sets BOTH
-// runAsUser:0 AND runAsNonRoot explicitly (prod's actual manifest, per the
-// review comment) keeps their explicit value untouched.
+// runAsUser:0 AND runAsNonRoot explicitly keeps their explicit value
+// untouched.
 func TestMergePodSecurityContext_RootUserWithExplicitRunAsNonRootHonored(t *testing.T) {
 	user := &corev1.PodSecurityContext{
 		RunAsUser:    new(int64(0)),
@@ -530,9 +530,9 @@ func TestMergeContainerSecurityContext_ReflectiveRoundTrip(t *testing.T) {
 }
 
 // TestMergePodSecurityContext_ReflectiveRoundTrip is the PodSecurityContext
-// counterpart of TestMergeContainerSecurityContext_ReflectiveRoundTrip (#11).
+// counterpart of TestMergeContainerSecurityContext_ReflectiveRoundTrip.
 // RunAsUser is deliberately filled with a non-zero value (7, via
-// fillNonZero) so the #1 root-uid fixup in mergePodSecurityContext does not
+// fillNonZero) so the root-uid fixup in mergePodSecurityContext does not
 // interfere with this test's "every field survives" assertion.
 func TestMergePodSecurityContext_ReflectiveRoundTrip(t *testing.T) {
 	user := &corev1.PodSecurityContext{}
@@ -593,8 +593,8 @@ func TestBuildPostRestartJob_WorkingDirOverride(t *testing.T) {
 	}
 }
 
-// TestPostRestartJobChecksum_ChangesWithSpec covers nhig root cause 2: the
-// Job identity checksum must change when the postRestartJob spec changes,
+// TestPostRestartJobChecksum_ChangesWithSpec checks that the
+// Job identity checksum changes when the postRestartJob spec changes,
 // even when the rendered krakend.json configChecksum stays the same —
 // previously spec-only edits (script, securityContext, workingDir) were
 // invisible to Job naming/re-trigger logic.

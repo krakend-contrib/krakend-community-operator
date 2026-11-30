@@ -146,8 +146,8 @@ func TestPluginChecksum_OnlyConfigMaps(t *testing.T) {
 	}
 }
 
-// TestCombineHex_Deterministic covers review id 3804144478 (#12): the same
-// inputs must always combine to the same digest.
+// TestCombineHex_Deterministic checks that the same inputs always combine
+// to the same digest.
 func TestCombineHex_Deterministic(t *testing.T) {
 	a := CombineHex("abc", "def")
 	b := CombineHex("abc", "def")
@@ -159,9 +159,9 @@ func TestCombineHex_Deterministic(t *testing.T) {
 	}
 }
 
-// TestCombineHex_Unambiguous covers review id 3804144478 (#12): unlike a
+// TestCombineHex_Unambiguous checks that, unlike a
 // bare byte concatenation (append([]byte(a), b...)), length-prefixed framing
-// must not collide two distinct input pairs that would otherwise produce
+// does not collide two distinct input pairs that would otherwise produce
 // the same concatenated byte stream — e.g. ("ab", "cd") vs ("a", "bcd") both
 // concatenate to "abcd", but must combine to different digests here.
 func TestCombineHex_Unambiguous(t *testing.T) {
@@ -173,7 +173,7 @@ func TestCombineHex_Unambiguous(t *testing.T) {
 	}
 }
 
-// TestCombineHex_VariableLengthInputsSafe covers #12: CombineHex carries no
+// TestCombineHex_VariableLengthInputsSafe checks that CombineHex carries no
 // fixed-length precondition on its inputs (unlike the naive concatenation it
 // replaces, which was only safe because every caller happened to pass a
 // fixed 64-char SHA-256 hex digest) — arbitrary-length strings, including
