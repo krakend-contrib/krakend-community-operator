@@ -25,9 +25,9 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/client-go/tools/record"
 
-	v1alpha1 "github.com/mycarrier-devops/krakend-operator/api/v1alpha1"
-	"github.com/mycarrier-devops/krakend-operator/internal/resources"
-	"github.com/mycarrier-devops/krakend-operator/internal/util/hash"
+	v1alpha1 "github.com/krakend/k8s-operator/operator/api/v1alpha1"
+	"github.com/krakend/k8s-operator/operator/internal/resources"
+	"github.com/krakend/k8s-operator/operator/internal/util/hash"
 )
 
 // What the pods load is the payload, not the metadata. Whoever forged the

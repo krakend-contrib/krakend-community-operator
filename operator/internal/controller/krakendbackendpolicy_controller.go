@@ -43,10 +43,10 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/predicate"
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
 
-	v1alpha1 "github.com/mycarrier-devops/krakend-operator/api/v1alpha1"
-	"github.com/mycarrier-devops/krakend-operator/internal/configcheck"
-	"github.com/mycarrier-devops/krakend-operator/internal/fieldindex"
-	"github.com/mycarrier-devops/krakend-operator/internal/tracing"
+	v1alpha1 "github.com/krakend/k8s-operator/operator/api/v1alpha1"
+	"github.com/krakend/k8s-operator/operator/internal/configcheck"
+	"github.com/krakend/k8s-operator/operator/internal/fieldindex"
+	"github.com/krakend/k8s-operator/operator/internal/tracing"
 )
 
 // PolicyChecker judges a policy on its own with krakend check. The

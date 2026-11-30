@@ -12,7 +12,7 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/controller/controllerutil"
 
-	v1alpha1 "github.com/mycarrier-devops/krakend-operator/api/v1alpha1"
+	v1alpha1 "github.com/krakend/k8s-operator/operator/api/v1alpha1"
 )
 
 // expectProtectionFinalizer fails until the operator has put its finalizer on

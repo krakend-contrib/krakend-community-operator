@@ -35,8 +35,8 @@ import (
 	"k8s.io/client-go/rest"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
-	"github.com/mycarrier-devops/krakend-operator/internal/redact"
-	"github.com/mycarrier-devops/krakend-operator/internal/tracing"
+	"github.com/krakend/k8s-operator/operator/internal/redact"
+	"github.com/krakend/k8s-operator/operator/internal/tracing"
 )
 
 // apiRequests parses Kubernetes API request paths into verb, resource and

@@ -37,8 +37,8 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/types/known/emptypb"
 
-	"github.com/mycarrier-devops/krakend-operator/internal/telemetry"
-	"github.com/mycarrier-devops/krakend-operator/internal/telemetry/telemetrytest"
+	"github.com/krakend/k8s-operator/operator/internal/telemetry"
+	"github.com/krakend/k8s-operator/operator/internal/telemetry/telemetrytest"
 )
 
 func setup(t *testing.T, out *bytes.Buffer) *telemetry.Telemetry {

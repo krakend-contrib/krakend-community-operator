@@ -25,8 +25,8 @@ import (
 
 	"k8s.io/apimachinery/pkg/util/validation/field"
 
-	v1alpha1 "github.com/mycarrier-devops/krakend-operator/api/v1alpha1"
-	"github.com/mycarrier-devops/krakend-operator/internal/renderer"
+	v1alpha1 "github.com/krakend/k8s-operator/operator/api/v1alpha1"
+	"github.com/krakend/k8s-operator/operator/internal/renderer"
 )
 
 // reservedPathPattern matches the paths KrakenD reserves for its own

@@ -23,7 +23,7 @@ import (
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/trace"
 
-	"github.com/mycarrier-devops/krakend-operator/internal/tracing/tracingtest"
+	"github.com/krakend/k8s-operator/operator/internal/tracing/tracingtest"
 )
 
 func TestAttr_FindsAnAttributeByKeyAndSaysWhenThereIsNone(t *testing.T) {

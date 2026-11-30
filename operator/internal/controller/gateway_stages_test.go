@@ -47,10 +47,10 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client/interceptor"
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
 
-	v1alpha1 "github.com/mycarrier-devops/krakend-operator/api/v1alpha1"
-	"github.com/mycarrier-devops/krakend-operator/internal/renderer"
-	"github.com/mycarrier-devops/krakend-operator/internal/resources"
-	"github.com/mycarrier-devops/krakend-operator/internal/util/hash"
+	v1alpha1 "github.com/krakend/k8s-operator/operator/api/v1alpha1"
+	"github.com/krakend/k8s-operator/operator/internal/renderer"
+	"github.com/krakend/k8s-operator/operator/internal/resources"
+	"github.com/krakend/k8s-operator/operator/internal/util/hash"
 )
 
 // testNow is the instant the gateway tests' clock reads.

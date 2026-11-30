@@ -29,7 +29,7 @@ import (
 	sdkmetric "go.opentelemetry.io/otel/sdk/metric"
 	"k8s.io/apimachinery/pkg/types"
 
-	"github.com/mycarrier-devops/krakend-operator/internal/telemetry"
+	"github.com/krakend/k8s-operator/operator/internal/telemetry"
 )
 
 // newScraped returns OperatorMetrics recording into a fresh registry, and a

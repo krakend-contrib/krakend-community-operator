@@ -31,13 +31,13 @@ import (
 	"github.com/testcontainers/testcontainers-go"
 	"github.com/testcontainers/testcontainers-go/modules/k3s"
 
-	"github.com/mycarrier-devops/krakend-operator/test/utils"
+	"github.com/krakend/k8s-operator/operator/test/utils"
 )
 
 var (
 	// projectImage is the name of the image which will be built and loaded
 	// with the code source changes to be tested.
-	projectImage = "ghcr.io/mycarrier-devops/krakend-operator:e2e"
+	projectImage = "ghcr.io/krakend/k8s-operator:e2e"
 
 	// k3sContainer is the ephemeral K3s cluster container.
 	k3sContainer *k3s.K3sContainer

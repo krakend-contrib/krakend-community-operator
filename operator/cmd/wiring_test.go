@@ -36,13 +36,13 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 	ctrlmetrics "sigs.k8s.io/controller-runtime/pkg/metrics"
 
-	gatewayv1alpha1 "github.com/mycarrier-devops/krakend-operator/api/v1alpha1"
-	"github.com/mycarrier-devops/krakend-operator/internal/autoconfig"
-	"github.com/mycarrier-devops/krakend-operator/internal/controller"
-	"github.com/mycarrier-devops/krakend-operator/internal/renderer"
-	"github.com/mycarrier-devops/krakend-operator/internal/telemetry"
-	"github.com/mycarrier-devops/krakend-operator/internal/tracing/tracingtest"
-	webhooksetup "github.com/mycarrier-devops/krakend-operator/internal/webhook"
+	gatewayv1alpha1 "github.com/krakend/k8s-operator/operator/api/v1alpha1"
+	"github.com/krakend/k8s-operator/operator/internal/autoconfig"
+	"github.com/krakend/k8s-operator/operator/internal/controller"
+	"github.com/krakend/k8s-operator/operator/internal/renderer"
+	"github.com/krakend/k8s-operator/operator/internal/telemetry"
+	"github.com/krakend/k8s-operator/operator/internal/tracing/tracingtest"
+	webhooksetup "github.com/krakend/k8s-operator/operator/internal/webhook"
 )
 
 // stubManager answers the four Manager methods wireValidation reads and

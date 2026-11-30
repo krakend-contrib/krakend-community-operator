@@ -56,13 +56,13 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/predicate"
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
 
-	v1alpha1 "github.com/mycarrier-devops/krakend-operator/api/v1alpha1"
-	"github.com/mycarrier-devops/krakend-operator/internal/configcheck"
-	"github.com/mycarrier-devops/krakend-operator/internal/fieldindex"
-	"github.com/mycarrier-devops/krakend-operator/internal/renderer"
-	"github.com/mycarrier-devops/krakend-operator/internal/resources"
-	"github.com/mycarrier-devops/krakend-operator/internal/tracing"
-	"github.com/mycarrier-devops/krakend-operator/internal/util/license"
+	v1alpha1 "github.com/krakend/k8s-operator/operator/api/v1alpha1"
+	"github.com/krakend/k8s-operator/operator/internal/configcheck"
+	"github.com/krakend/k8s-operator/operator/internal/fieldindex"
+	"github.com/krakend/k8s-operator/operator/internal/renderer"
+	"github.com/krakend/k8s-operator/operator/internal/resources"
+	"github.com/krakend/k8s-operator/operator/internal/tracing"
+	"github.com/krakend/k8s-operator/operator/internal/util/license"
 )
 
 // KrakenDGatewayReconciler reconciles a KrakenDGateway object.

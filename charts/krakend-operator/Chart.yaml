@@ -5,9 +5,9 @@ type: application
 version: 0.1.0
 appVersion: "0.0.1"
 kubeVersion: ">=1.33.0-0"
-home: https://github.com/MyCarrier-DevOps/KrakenD-Operator
+home: https://github.com/krakend/k8s-operator
 sources:
-  - https://github.com/MyCarrier-DevOps/KrakenD-Operator
+  - https://github.com/krakend/k8s-operator
 maintainers:
   - name: MyCarrier DevOps
     email: devops@mycarrier.com

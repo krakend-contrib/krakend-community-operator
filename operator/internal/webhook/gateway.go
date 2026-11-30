@@ -37,12 +37,12 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/webhook/admission"
 
-	v1alpha1 "github.com/mycarrier-devops/krakend-operator/api/v1alpha1"
-	"github.com/mycarrier-devops/krakend-operator/internal/configcheck"
-	"github.com/mycarrier-devops/krakend-operator/internal/fieldindex"
-	"github.com/mycarrier-devops/krakend-operator/internal/renderer"
-	"github.com/mycarrier-devops/krakend-operator/internal/resources"
-	"github.com/mycarrier-devops/krakend-operator/internal/tracing"
+	v1alpha1 "github.com/krakend/k8s-operator/operator/api/v1alpha1"
+	"github.com/krakend/k8s-operator/operator/internal/configcheck"
+	"github.com/krakend/k8s-operator/operator/internal/fieldindex"
+	"github.com/krakend/k8s-operator/operator/internal/renderer"
+	"github.com/krakend/k8s-operator/operator/internal/resources"
+	"github.com/krakend/k8s-operator/operator/internal/tracing"
 )
 
 // GatewayValidator validates KrakenDGateway resources.

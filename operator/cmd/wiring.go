@@ -27,17 +27,17 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	ctrlmetrics "sigs.k8s.io/controller-runtime/pkg/metrics"
 
-	"github.com/mycarrier-devops/krakend-operator/internal/autoconfig"
-	"github.com/mycarrier-devops/krakend-operator/internal/configcheck"
-	"github.com/mycarrier-devops/krakend-operator/internal/controller"
-	"github.com/mycarrier-devops/krakend-operator/internal/renderer"
-	"github.com/mycarrier-devops/krakend-operator/internal/telemetry"
-	licenseutil "github.com/mycarrier-devops/krakend-operator/internal/util/license"
-	webhooksetup "github.com/mycarrier-devops/krakend-operator/internal/webhook"
+	"github.com/krakend/k8s-operator/operator/internal/autoconfig"
+	"github.com/krakend/k8s-operator/operator/internal/configcheck"
+	"github.com/krakend/k8s-operator/operator/internal/controller"
+	"github.com/krakend/k8s-operator/operator/internal/renderer"
+	"github.com/krakend/k8s-operator/operator/internal/telemetry"
+	licenseutil "github.com/krakend/k8s-operator/operator/internal/util/license"
+	webhooksetup "github.com/krakend/k8s-operator/operator/internal/webhook"
 )
 
 // instrumentationScope names the operator's tracer and meter.
-const instrumentationScope = "github.com/mycarrier-devops/krakend-operator"
+const instrumentationScope = "github.com/krakend/k8s-operator/operator"
 
 // gatewayCheckWorkers is how many gateway checks the gateway controller runs at
 // once: it reconciles with this many workers (wireValidation sets its

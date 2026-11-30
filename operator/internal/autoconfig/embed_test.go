@@ -22,7 +22,7 @@ import (
 	"testing"
 	"time"
 
-	v1alpha1 "github.com/mycarrier-devops/krakend-operator/api/v1alpha1"
+	v1alpha1 "github.com/krakend/k8s-operator/operator/api/v1alpha1"
 )
 
 func TestEmbeddedCUEDefinitions_ReturnsFiles(t *testing.T) {

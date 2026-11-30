@@ -20,7 +20,7 @@ import (
 	"net/url"
 	"testing"
 
-	"github.com/mycarrier-devops/krakend-operator/internal/redact"
+	"github.com/krakend/k8s-operator/operator/internal/redact"
 )
 
 // URL's contract: what it keeps, what it replaces and what it drops.

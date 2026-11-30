@@ -23,7 +23,7 @@ import (
 
 	otellog "go.opentelemetry.io/otel/log"
 
-	"github.com/mycarrier-devops/krakend-operator/internal/telemetry"
+	"github.com/krakend/k8s-operator/operator/internal/telemetry"
 )
 
 func parseLogFlags(t *testing.T, args ...string) (otellog.Severity, telemetry.LogFormat, []string, error) {

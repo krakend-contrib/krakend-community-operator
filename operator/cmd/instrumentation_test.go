@@ -31,8 +31,8 @@ import (
 	"k8s.io/apimachinery/pkg/types"
 	ctrlmetrics "sigs.k8s.io/controller-runtime/pkg/metrics"
 
-	"github.com/mycarrier-devops/krakend-operator/internal/telemetry"
-	"github.com/mycarrier-devops/krakend-operator/internal/telemetry/telemetrytest"
+	"github.com/krakend/k8s-operator/operator/internal/telemetry"
+	"github.com/krakend/k8s-operator/operator/internal/telemetry/telemetrytest"
 )
 
 // goldenShape is one family of internal/controller/testdata/metrics.golden:

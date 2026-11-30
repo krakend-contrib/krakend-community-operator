@@ -1,6 +1,6 @@
 # KrakenD Operator Helm Chart
 
-Installs the [KrakenD Operator](https://github.com/MyCarrier-DevOps/KrakenD-Operator) for managing KrakenD API Gateway instances on Kubernetes via Custom Resources.
+Installs the [KrakenD Operator](https://github.com/krakend/k8s-operator) for managing KrakenD API Gateway instances on Kubernetes via Custom Resources.
 
 ## Prerequisites
 
@@ -11,7 +11,7 @@ Installs the [KrakenD Operator](https://github.com/MyCarrier-DevOps/KrakenD-Oper
 ## Install
 
 ```bash
-helm repo add krakend-operator https://mycarrier-devops.github.io/KrakenD-Operator
+helm repo add krakend-operator https://krakend.github.io/k8s-operator
 helm repo update
 helm install krakend-operator krakend-operator/krakend-operator -n krakend-operator-system --create-namespace
 ```
@@ -44,7 +44,7 @@ See [values.yaml](values.yaml) for the full list of configurable parameters.
 | Parameter | Description | Default |
 |---|---|---|
 | `replicaCount` | Number of operator pods. More than one requires `leaderElection.enabled` | `2` |
-| `image.repository` | Operator image repository | `ghcr.io/mycarrier-devops/krakend-operator` |
+| `image.repository` | Operator image repository | `ghcr.io/krakend/k8s-operator` |
 | `image.tag` | Operator image tag (defaults to chart appVersion) | `""` |
 | `leaderElection.enabled` | Enable leader election | `true` |
 | `podDisruptionBudget.enabled` | Create a PodDisruptionBudget (`maxUnavailable: 1`) when `replicaCount` > 1 | `true` |

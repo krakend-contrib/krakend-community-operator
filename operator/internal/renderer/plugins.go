@@ -19,8 +19,8 @@ package renderer
 import (
 	"sort"
 
-	v1alpha1 "github.com/mycarrier-devops/krakend-operator/api/v1alpha1"
-	"github.com/mycarrier-devops/krakend-operator/internal/util/hash"
+	v1alpha1 "github.com/krakend/k8s-operator/operator/api/v1alpha1"
+	"github.com/krakend/k8s-operator/operator/internal/util/hash"
 	corev1 "k8s.io/api/core/v1"
 )
 

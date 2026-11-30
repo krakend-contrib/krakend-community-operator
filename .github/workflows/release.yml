@@ -15,7 +15,7 @@ permissions:
 
 env:
   REGISTRY: ghcr.io
-  IMAGE_NAME: mycarrier-devops/krakend-operator
+  IMAGE_NAME: krakend/k8s-operator
 
 jobs:
   release:
@@ -55,7 +55,7 @@ jobs:
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
           labels: |
             org.opencontainers.image.version=${{ steps.version.outputs.new_version }}
-            org.opencontainers.image.source=https://github.com/MyCarrier-DevOps/KrakenD-Operator
+            org.opencontainers.image.source=https://github.com/krakend/k8s-operator
           platforms: linux/amd64
           build-args: |
             VERSION=${{ steps.version.outputs.new_version }}
@@ -116,7 +116,7 @@ jobs:
             ### Helm Chart
 
             ```bash
-            helm repo add krakend-operator https://mycarrier-devops.github.io/KrakenD-Operator
+            helm repo add krakend-operator https://krakend.github.io/k8s-operator
             helm repo update
             helm install krakend-operator krakend-operator/krakend-operator \
               --version ${{ steps.version.outputs.new_version }} \

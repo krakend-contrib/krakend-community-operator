@@ -26,7 +26,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/types"
 
-	v1alpha1 "github.com/mycarrier-devops/krakend-operator/api/v1alpha1"
+	v1alpha1 "github.com/krakend/k8s-operator/operator/api/v1alpha1"
 )
 
 func TestFlattenEndpoints_SameRouteShapeKeepsOldest(t *testing.T) {

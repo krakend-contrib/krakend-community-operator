@@ -22,7 +22,7 @@ import (
 
 	"k8s.io/apimachinery/pkg/types"
 
-	"github.com/mycarrier-devops/krakend-operator/internal/configcheck"
+	"github.com/krakend/k8s-operator/operator/internal/configcheck"
 )
 
 // verdictMemo remembers, per owner (a gateway or an AutoConfig), the verdicts

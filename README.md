@@ -23,7 +23,7 @@ Kubernetes operator for managing [KrakenD API Gateway](https://www.krakend.io) i
 ### Install via Helm
 
 ```bash
-helm repo add krakend-operator https://mycarrier-devops.github.io/KrakenD-Operator
+helm repo add krakend-operator https://krakend.github.io/k8s-operator
 helm repo update
 helm install krakend-operator krakend-operator/krakend-operator \
   --namespace krakend-operator-system --create-namespace

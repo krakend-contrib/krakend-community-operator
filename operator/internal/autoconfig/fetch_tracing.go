@@ -26,8 +26,8 @@ import (
 	semconv "go.opentelemetry.io/otel/semconv/v1.43.0"
 	"go.opentelemetry.io/otel/trace"
 
-	"github.com/mycarrier-devops/krakend-operator/internal/redact"
-	"github.com/mycarrier-devops/krakend-operator/internal/tracing"
+	"github.com/krakend/k8s-operator/operator/internal/redact"
+	"github.com/krakend/k8s-operator/operator/internal/tracing"
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
 )
 

@@ -3417,7 +3417,7 @@ kubectl delete --ignore-not-found clusterrole krakend-operator-manager-role krak
 # The CRDs stay. Mark them keep, then let the install adopt them.
 kubectl annotate crd krakend{gateways,endpoints,backendpolicies,autoconfigs}.gateway.krakend.io \
   helm.sh/resource-policy=keep --overwrite
-helm repo add krakend-operator https://mycarrier-devops.github.io/KrakenD-Operator
+helm repo add krakend-operator https://krakend.github.io/k8s-operator
 helm repo update
 #    Helm 3.18 or later:
 helm install krakend-operator krakend-operator/krakend-operator -n "$NS" --version "$VERSION" \

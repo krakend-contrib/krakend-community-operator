@@ -127,7 +127,7 @@ jobs:
         with:
           context: operator
           load: true
-          tags: ghcr.io/mycarrier-devops/krakend-operator:e2e
+          tags: ghcr.io/krakend/k8s-operator:e2e
           cache-from: type=gha,scope=operator-image
           cache-to: type=gha,mode=max,scope=operator-image
       - uses: azure/setup-helm@v5
