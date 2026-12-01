@@ -1,4 +1,4 @@
-# KrakenD Operator — Development Guide
+# Community Kubernetes Operator for KrakenD — Development Guide
 
 This directory contains the operator source code, built with [controller-runtime](https://github.com/kubernetes-sigs/controller-runtime) and [controller-gen](https://github.com/kubernetes-sigs/controller-tools).
 

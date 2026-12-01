@@ -1,6 +1,13 @@
-# KrakenD Operator
+# Community Kubernetes Operator for KrakenD
 
-Kubernetes operator for managing [KrakenD API Gateway](https://www.krakend.io) instances declaratively via Custom Resources.
+> [!IMPORTANT]
+> **This is a community project. It is not developed, maintained or supported by KrakenD.**
+>
+> - It is not part of KrakenD Enterprise, and KrakenD Enterprise support contracts do not cover it. Please don't open KrakenD support tickets about the operator; use this repository's [issues](https://github.com/krakend-contrib/krakend-community-operator/issues) instead. See [SUPPORT.md](SUPPORT.md).
+> - Its deployment model (configuration assembled at runtime from Custom Resources) differs from the one KrakenD recommends: a single versioned configuration, checked in CI and shipped in an immutable image. See [Deploying KrakenD on Kubernetes](https://www.krakend.io/docs/deploying/kubernetes/) and [KrakenD in CI/CD](https://www.krakend.io/docs/deploying/ci-cd/).
+> - KrakenD is a trademark of its owner, used here only to name the software the operator deploys. The `krakend.io` API group in the CRDs does not imply any affiliation.
+
+A Kubernetes operator, originally written by MyCarrier and maintained by the community, that deploys [KrakenD API Gateway](https://www.krakend.io) instances declaratively via Custom Resources.
 
 ## Features
 
@@ -8,7 +15,7 @@ Kubernetes operator for managing [KrakenD API Gateway](https://www.krakend.io) i
 - **KrakenDEndpoint** — Define API endpoints with backend routing, header forwarding, and query string configuration
 - **KrakenDBackendPolicy** — Reusable policies for rate limiting, circuit breaking, and HTTP caching
 - **KrakenDAutoConfig** — Automatically generate endpoints from OpenAPI/Swagger specifications
-- **License Management** — Enterprise Edition license tracking with expiry warnings and Community Edition fallback
+- **License Management** — Enterprise Edition license expiry tracking with warnings and an optional Community Edition fallback (read [License expiry warnings](docs/runbook.md#license-expiry-warnings) before enabling `fallbackToCE`: the fallback drops Enterprise-only features, including authentication namespaces)
 - **Dragonfly Integration** — Optional DragonflyDB-based response caching
 - **Istio Integration** — Optional VirtualService generation for mesh routing
 - **External Secrets** — ExternalSecret integration for license management
@@ -23,9 +30,9 @@ Kubernetes operator for managing [KrakenD API Gateway](https://www.krakend.io) i
 ### Install via Helm
 
 ```bash
-helm repo add krakend-operator https://mycarrier-devops.github.io/KrakenD-Operator
+helm repo add krakend-contrib https://krakend-contrib.github.io/krakend-community-operator
 helm repo update
-helm install krakend-operator krakend-operator/krakend-operator \
+helm install krakend-operator krakend-contrib/krakend-community-operator \
   --namespace krakend-operator-system --create-namespace
 ```
 
@@ -105,6 +112,6 @@ make run
 
 ## License
 
-Copyright 2026 The KrakenD Operator Authors.
+Copyright 2026 The KrakenD Operator Authors (the project's contributors, not KrakenD).
 
 Licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).

@@ -1,2 +1,6 @@
-KrakenD Operator
+Community Kubernetes Operator for KrakenD
 Copyright 2026 The KrakenD Operator Authors.
+
+This is a community project. It is not developed, maintained, endorsed or
+supported by KrakenD. "KrakenD" is a trademark of its owner, used here only
+to identify the software this operator deploys.

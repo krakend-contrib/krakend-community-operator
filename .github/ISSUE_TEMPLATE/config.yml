@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: KrakenD Enterprise support (for KrakenD itself, not this operator)
+    url: https://www.krakend.io/support/
+    about: This operator is a community project and is not covered by KrakenD Enterprise support. Use KrakenD support only for problems you can reproduce without the operator.
+  - name: KrakenD documentation
+    url: https://www.krakend.io/docs/
+    about: Configuration reference for the KrakenD API Gateway.

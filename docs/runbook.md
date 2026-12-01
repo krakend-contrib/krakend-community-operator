@@ -1,8 +1,8 @@
-# Operations Runbook — KrakenD Operator
+# Operations Runbook — Community Kubernetes Operator for KrakenD
 
 ## Overview
 
-The KrakenD Operator manages KrakenD API Gateway instances on Kubernetes via four Custom Resources:
+The Community Kubernetes Operator for KrakenD (a community project, not supported by KrakenD; see [SUPPORT.md](../SUPPORT.md)) manages KrakenD API Gateway instances on Kubernetes via four Custom Resources:
 
 | CRD | Purpose |
 |---|---|

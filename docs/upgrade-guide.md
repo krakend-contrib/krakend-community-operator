@@ -1,4 +1,4 @@
-# Upgrade Guide — KrakenD Operator
+# Upgrade Guide — Community Kubernetes Operator for KrakenD
 
 ## General Upgrade Procedure
 
@@ -13,7 +13,7 @@ operator. Do not apply them by hand:
 
    ```bash
    helm repo update
-   helm upgrade krakend-operator krakend-operator/krakend-operator \
+   helm upgrade krakend-operator krakend-contrib/krakend-community-operator \
      -n krakend-operator-system --version "$VERSION"
    ```
 
@@ -337,6 +337,34 @@ so there is no other route back. After migrating a `make deploy` install,
 | Operator Version | Kubernetes | KrakenD CE | Go |
 |---|---|---|---|
 | 0.x (alpha) | 1.33+ | 2.13+ | 1.26+ |
+
+---
+
+## Unreleased — New home, chart name and image
+
+The project moved to [krakend-contrib/krakend-community-operator](https://github.com/krakend-contrib/krakend-community-operator)
+as a community project. It is not developed, maintained or supported by
+KrakenD (see [SUPPORT.md](../SUPPORT.md)).
+
+| | Before | Now |
+|---|---|---|
+| Helm repository | `https://mycarrier-devops.github.io/KrakenD-Operator` | `https://krakend-contrib.github.io/krakend-community-operator` |
+| Chart name | `krakend-operator` | `krakend-community-operator` |
+| Image | `ghcr.io/mycarrier-devops/krakend-operator` | `ghcr.io/krakend-contrib/krakend-community-operator` |
+
+Nothing else changed: the CRD API group (`gateway.krakend.io`), resource
+names, labels, selectors and metric names are the same, so an existing release
+upgrades in place. Add the new repository and point the upgrade at the new
+chart name:
+
+```bash
+helm repo add krakend-contrib https://krakend-contrib.github.io/krakend-community-operator
+helm repo update
+helm upgrade krakend-operator krakend-contrib/krakend-community-operator \
+  -n krakend-operator-system --version "$VERSION"
+```
+
+If you pin `image.repository` in your values, change it to the new image.
 
 ---
 
@@ -3417,13 +3445,13 @@ kubectl delete --ignore-not-found clusterrole krakend-operator-manager-role krak
 # The CRDs stay. Mark them keep, then let the install adopt them.
 kubectl annotate crd krakend{gateways,endpoints,backendpolicies,autoconfigs}.gateway.krakend.io \
   helm.sh/resource-policy=keep --overwrite
-helm repo add krakend-operator https://mycarrier-devops.github.io/KrakenD-Operator
+helm repo add krakend-contrib https://krakend-contrib.github.io/krakend-community-operator
 helm repo update
 #    Helm 3.18 or later:
-helm install krakend-operator krakend-operator/krakend-operator -n "$NS" --version "$VERSION" \
+helm install krakend-operator krakend-contrib/krakend-community-operator -n "$NS" --version "$VERSION" \
   --take-ownership --set replicaCount=1 --set-string 'nodeSelector.kubernetes\.io/os=linux'
 #    Helm 4:
-helm install krakend-operator krakend-operator/krakend-operator -n "$NS" --version "$VERSION" \
+helm install krakend-operator krakend-contrib/krakend-community-operator -n "$NS" --version "$VERSION" \
   --take-ownership --force-conflicts --set replicaCount=1 --set-string 'nodeSelector.kubernetes\.io/os=linux'
 ```
 
@@ -3503,10 +3531,10 @@ kubectl annotate crd "${CRDS[@]}" helm.sh/resource-policy=keep --overwrite
 # 3. Upgrade, adopting the CRDs into the release. Use the line for your Helm.
 helm repo update
 #    Helm 3.18 or later:
-helm upgrade krakend-operator krakend-operator/krakend-operator -n "$NS" --version "$VERSION" \
+helm upgrade krakend-operator krakend-contrib/krakend-community-operator -n "$NS" --version "$VERSION" \
   --take-ownership
 #    Helm 4:
-helm upgrade krakend-operator krakend-operator/krakend-operator -n "$NS" --version "$VERSION" \
+helm upgrade krakend-operator krakend-contrib/krakend-community-operator -n "$NS" --version "$VERSION" \
   --take-ownership --server-side=true --force-conflicts
 
 # 4. Verify: each CRD names the release and carries keep, and the release holds four CRDs.
