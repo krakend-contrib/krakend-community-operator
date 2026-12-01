@@ -1,5 +1,31 @@
 apiVersion: v1
 entries:
+  krakend-community-operator:
+  - apiVersion: v2
+    appVersion: 0.15.1
+    created: "2026-12-01T22:39:58.954086205Z"
+    description: Community-maintained Kubernetes operator for KrakenD API Gateway.
+      Not developed, maintained or supported by KrakenD.
+    digest: 949ef1e2089748e71ba9218f95e3858280cace94d6d0928f7251c013e2a258c5
+    home: https://github.com/krakend-contrib/krakend-community-operator
+    keywords:
+    - krakend
+    - api-gateway
+    - operator
+    - api-management
+    - community
+    - openapi
+    kubeVersion: '>=1.33.0-0'
+    maintainers:
+    - email: devops@mycarrier.com
+      name: MyCarrier DevOps
+    name: krakend-community-operator
+    sources:
+    - https://github.com/krakend-contrib/krakend-community-operator
+    type: application
+    urls:
+    - https://github.com/krakend-contrib/krakend-community-operator/releases/download/krakend-community-operator-0.15.1/krakend-community-operator-0.15.1.tgz
+    version: 0.15.1
   krakend-operator:
   - apiVersion: v2
     appVersion: 0.15.0
@@ -817,4 +843,4 @@ entries:
     urls:
     - https://github.com/MyCarrier-DevOps/KrakenD-Operator/releases/download/krakend-operator-0.1.6/krakend-operator-0.1.6.tgz
     version: 0.1.6
-generated: "2026-10-14T14:26:42.083268082Z"
+generated: "2026-12-01T22:39:58.954143108Z"
