@@ -11,7 +11,7 @@ Key characteristics: single-writer status with `Ready` conditions on every kind,
 ### Layout (kubebuilder v4)
 - The Go module root is `operator/`; the repository root also holds `architecture/`, `docs/` and `charts/`
 - Domain: `krakend.io`, API Group: `gateway.krakend.io/v1alpha1`
-- Module: `github.com/krakend/k8s-operator/operator`
+- Module: `github.com/krakend-contrib/krakend-community-operator/operator`
 - `config/` holds only controller-gen output (CRDs, the manager role, the webhook manifests) and samples; the Helm chart is the only install path
 - `make build` produces `bin/manager` from `./cmd`
 

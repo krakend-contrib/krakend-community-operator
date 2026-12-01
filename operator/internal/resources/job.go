@@ -21,8 +21,8 @@ import (
 	"fmt"
 	"maps"
 
-	v1alpha1 "github.com/krakend/k8s-operator/operator/api/v1alpha1"
-	"github.com/krakend/k8s-operator/operator/internal/util/hash"
+	v1alpha1 "github.com/krakend-contrib/krakend-community-operator/operator/api/v1alpha1"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/util/hash"
 	batchv1 "k8s.io/api/batch/v1"
 	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/api/resource"

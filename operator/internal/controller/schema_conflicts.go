@@ -21,7 +21,7 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/krakend/k8s-operator/operator/internal/renderer"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/renderer"
 	"k8s.io/apimachinery/pkg/types"
 )
 

@@ -17,7 +17,7 @@ limitations under the License.
 package resources
 
 import (
-	v1alpha1 "github.com/krakend/k8s-operator/operator/api/v1alpha1"
+	v1alpha1 "github.com/krakend-contrib/krakend-community-operator/operator/api/v1alpha1"
 	policyv1 "k8s.io/api/policy/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/util/intstr"

@@ -21,8 +21,8 @@ import (
 	"strings"
 	"time"
 
-	v1alpha1 "github.com/krakend/k8s-operator/operator/api/v1alpha1"
-	"github.com/krakend/k8s-operator/operator/internal/configcheck"
+	v1alpha1 "github.com/krakend-contrib/krakend-community-operator/operator/api/v1alpha1"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/configcheck"
 )
 
 // scriptedChecker answers each check with the next verdict of its script (OK

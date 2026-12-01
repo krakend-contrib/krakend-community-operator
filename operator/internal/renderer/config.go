@@ -24,8 +24,8 @@ import (
 	"reflect"
 	"slices"
 
-	v1alpha1 "github.com/krakend/k8s-operator/operator/api/v1alpha1"
-	"github.com/krakend/k8s-operator/operator/internal/util/hash"
+	v1alpha1 "github.com/krakend-contrib/krakend-community-operator/operator/api/v1alpha1"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/util/hash"
 
 	"k8s.io/apimachinery/pkg/types"
 )

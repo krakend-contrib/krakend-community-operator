@@ -28,9 +28,9 @@ import (
 	"go.opentelemetry.io/otel/codes"
 	corev1 "k8s.io/api/core/v1"
 
-	v1alpha1 "github.com/krakend/k8s-operator/operator/api/v1alpha1"
-	"github.com/krakend/k8s-operator/operator/internal/redact"
-	"github.com/krakend/k8s-operator/operator/internal/tracing/tracingtest"
+	v1alpha1 "github.com/krakend-contrib/krakend-community-operator/operator/api/v1alpha1"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/redact"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/tracing/tracingtest"
 )
 
 // The spec host is a third party: it gets no trace header, and no span keeps

@@ -27,9 +27,9 @@ import (
 	"net/url"
 	"time"
 
-	v1alpha1 "github.com/krakend/k8s-operator/operator/api/v1alpha1"
-	"github.com/krakend/k8s-operator/operator/internal/redact"
-	"github.com/krakend/k8s-operator/operator/internal/tracing"
+	v1alpha1 "github.com/krakend-contrib/krakend-community-operator/operator/api/v1alpha1"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/redact"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/tracing"
 	"go.opentelemetry.io/otel/attribute"
 	semconv "go.opentelemetry.io/otel/semconv/v1.43.0"
 	"go.opentelemetry.io/otel/trace"

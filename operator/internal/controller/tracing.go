@@ -25,7 +25,7 @@ import (
 	ctrl "sigs.k8s.io/controller-runtime"
 	crcontroller "sigs.k8s.io/controller-runtime/pkg/controller"
 
-	"github.com/krakend/k8s-operator/operator/internal/tracing"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/tracing"
 )
 
 // startReconcile starts the root span of one reconcile of the object req

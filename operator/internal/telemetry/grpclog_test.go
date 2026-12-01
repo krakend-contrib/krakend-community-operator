@@ -27,8 +27,8 @@ import (
 	otellog "go.opentelemetry.io/otel/log"
 	"google.golang.org/grpc/grpclog"
 
-	"github.com/krakend/k8s-operator/operator/internal/telemetry"
-	"github.com/krakend/k8s-operator/operator/internal/telemetry/telemetrytest"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/telemetry"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/telemetry/telemetrytest"
 )
 
 // discardGRPCLogs puts back a grpc-go logger that writes nothing, so a test

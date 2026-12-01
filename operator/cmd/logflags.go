@@ -23,7 +23,7 @@ import (
 
 	otellog "go.opentelemetry.io/otel/log"
 
-	"github.com/krakend/k8s-operator/operator/internal/telemetry"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/telemetry"
 )
 
 // logFlags are the logging flags. The --zap-* flags keep their names, so an

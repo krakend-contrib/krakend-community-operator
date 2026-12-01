@@ -52,13 +52,13 @@ func TestOperatorManifest_CarriesHelmStderrInTheError(t *testing.T) {
 }
 
 func TestOperatorTemplateArgs_RendersTheReleaseForTheImage(t *testing.T) {
-	got, err := operatorTemplateArgs("krakend-operator-system", "ghcr.io/krakend/k8s-operator:e2e")
+	got, err := operatorTemplateArgs("krakend-operator-system", "ghcr.io/krakend-contrib/krakend-community-operator:e2e")
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 	want := []string{
 		"template", "krakend-operator", "../charts/krakend-operator", "--namespace", "krakend-operator-system",
-		"--kube-version", "1.33.0", "--set", "image.repository=ghcr.io/krakend/k8s-operator",
+		"--kube-version", "1.33.0", "--set", "image.repository=ghcr.io/krakend-contrib/krakend-community-operator",
 		"--set", "image.tag=e2e", "--set", "replicaCount=1",
 	}
 	if !slices.Equal(got, want) {

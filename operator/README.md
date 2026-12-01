@@ -99,7 +99,7 @@ needs `--take-ownership`, and under Helm 4 also `--force-conflicts`.
 ```bash
 helm upgrade --install krakend-operator ../charts/krakend-operator \
   -n krakend-operator-system --create-namespace \
-  --set image.repository=ghcr.io/krakend/k8s-operator --set image.tag=<tag>
+  --set image.repository=ghcr.io/krakend-contrib/krakend-community-operator --set image.tag=<tag>
 helm uninstall krakend-operator -n krakend-operator-system   # Leaves the CRDs
 ```
 

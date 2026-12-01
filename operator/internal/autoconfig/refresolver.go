@@ -28,7 +28,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/krakend/k8s-operator/operator/internal/redact"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/redact"
 	"sigs.k8s.io/yaml"
 )
 

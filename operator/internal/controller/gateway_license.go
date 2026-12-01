@@ -28,11 +28,11 @@ import (
 	"k8s.io/apimachinery/pkg/types"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
-	v1alpha1 "github.com/krakend/k8s-operator/operator/api/v1alpha1"
-	"github.com/krakend/k8s-operator/operator/internal/resources"
-	"github.com/krakend/k8s-operator/operator/internal/tracing"
-	"github.com/krakend/k8s-operator/operator/internal/util/hash"
-	"github.com/krakend/k8s-operator/operator/internal/util/license"
+	v1alpha1 "github.com/krakend-contrib/krakend-community-operator/operator/api/v1alpha1"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/resources"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/tracing"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/util/hash"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/util/license"
 )
 
 const (

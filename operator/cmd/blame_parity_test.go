@@ -45,14 +45,14 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 
-	v1alpha1 "github.com/krakend/k8s-operator/operator/api/v1alpha1"
-	"github.com/krakend/k8s-operator/operator/internal/configcheck"
-	"github.com/krakend/k8s-operator/operator/internal/controller"
-	"github.com/krakend/k8s-operator/operator/internal/fieldindex"
-	"github.com/krakend/k8s-operator/operator/internal/renderer"
-	"github.com/krakend/k8s-operator/operator/internal/resources"
-	licenseutil "github.com/krakend/k8s-operator/operator/internal/util/license"
-	"github.com/krakend/k8s-operator/operator/internal/webhook"
+	v1alpha1 "github.com/krakend-contrib/krakend-community-operator/operator/api/v1alpha1"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/configcheck"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/controller"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/fieldindex"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/renderer"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/resources"
+	licenseutil "github.com/krakend-contrib/krakend-community-operator/operator/internal/util/license"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/webhook"
 )
 
 // judgingExecutor stands in for the krakend binary: it reads the config named

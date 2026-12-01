@@ -36,9 +36,9 @@ import (
 	ctrl "sigs.k8s.io/controller-runtime"
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
 
-	"github.com/krakend/k8s-operator/operator/internal/telemetry"
-	"github.com/krakend/k8s-operator/operator/internal/tracing"
-	"github.com/krakend/k8s-operator/operator/internal/tracing/tracingtest"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/telemetry"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/tracing"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/tracing/tracingtest"
 )
 
 // stdoutRecord is the part of a stdout JSON record the tests read.

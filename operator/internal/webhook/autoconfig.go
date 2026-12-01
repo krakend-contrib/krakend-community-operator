@@ -32,9 +32,9 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/webhook/admission"
 
-	v1alpha1 "github.com/krakend/k8s-operator/operator/api/v1alpha1"
-	"github.com/krakend/k8s-operator/operator/internal/autoconfig"
-	"github.com/krakend/k8s-operator/operator/internal/tracing"
+	v1alpha1 "github.com/krakend-contrib/krakend-community-operator/operator/api/v1alpha1"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/autoconfig"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/tracing"
 )
 
 // AutoConfigValidator validates KrakenDAutoConfig resources.

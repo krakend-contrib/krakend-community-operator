@@ -25,8 +25,8 @@ import (
 	"go.opentelemetry.io/otel"
 	sdkmetric "go.opentelemetry.io/otel/sdk/metric"
 
-	"github.com/krakend/k8s-operator/operator/internal/telemetry"
-	"github.com/krakend/k8s-operator/operator/internal/tracing/tracingtest"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/telemetry"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/tracing/tracingtest"
 )
 
 // This test sets the OTel global meter provider, which no other test or

@@ -14,7 +14,7 @@ trap 'rm -rf "$TMP"' EXIT
 
 "$GO_LICENSES" save ./cmd/... \
 	--save_path="$TMP/licenses" \
-	--ignore github.com/krakend/k8s-operator/operator
+	--ignore github.com/krakend-contrib/krakend-community-operator/operator
 
 {
 	echo "THIRD-PARTY NOTICES"

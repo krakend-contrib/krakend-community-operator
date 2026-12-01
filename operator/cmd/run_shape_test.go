@@ -27,7 +27,7 @@ import (
 	"testing"
 	"time"
 
-	webhooksetup "github.com/krakend/k8s-operator/operator/internal/webhook"
+	webhooksetup "github.com/krakend-contrib/krakend-community-operator/operator/internal/webhook"
 )
 
 // These tests read run()'s source. run() starts a manager against a cluster, so

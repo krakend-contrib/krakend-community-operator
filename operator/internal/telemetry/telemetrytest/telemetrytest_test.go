@@ -21,7 +21,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/krakend/k8s-operator/operator/internal/telemetry/telemetrytest"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/telemetry/telemetrytest"
 )
 
 // The helper finds the variables itself, so one a later Setup reads needs no

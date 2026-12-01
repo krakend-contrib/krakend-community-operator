@@ -206,7 +206,7 @@ Each `SetupWithManager` returns an error that `main` logs before it exits with s
 
 ```go
 import (
-    gatewayv1alpha1 "github.com/krakend/k8s-operator/operator/api/v1alpha1"
+    gatewayv1alpha1 "github.com/krakend-contrib/krakend-community-operator/operator/api/v1alpha1"
     dragonflyv1alpha1 "github.com/dragonflydb/dragonfly-operator/api/v1alpha1"
     esv1 "github.com/external-secrets/external-secrets/apis/externalsecrets/v1"
     istiov1 "istio.io/client-go/pkg/apis/networking/v1"
@@ -3210,7 +3210,7 @@ docker-build:                     ## Build Docker image
 ### Go Module
 
 ```
-module github.com/krakend/k8s-operator/operator
+module github.com/krakend-contrib/krakend-community-operator/operator
 
 go 1.26
 
