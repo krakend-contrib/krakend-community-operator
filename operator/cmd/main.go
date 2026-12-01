@@ -39,11 +39,11 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/healthz"
 	"sigs.k8s.io/controller-runtime/pkg/webhook"
 
-	gatewayv1alpha1 "github.com/mycarrier-devops/krakend-operator/api/v1alpha1"
-	"github.com/mycarrier-devops/krakend-operator/internal/controller"
-	"github.com/mycarrier-devops/krakend-operator/internal/renderer"
-	"github.com/mycarrier-devops/krakend-operator/internal/telemetry"
-	webhooksetup "github.com/mycarrier-devops/krakend-operator/internal/webhook"
+	gatewayv1alpha1 "github.com/krakend-contrib/krakend-community-operator/operator/api/v1alpha1"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/controller"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/renderer"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/telemetry"
+	webhooksetup "github.com/krakend-contrib/krakend-community-operator/operator/internal/webhook"
 	// +kubebuilder:scaffold:imports
 )
 

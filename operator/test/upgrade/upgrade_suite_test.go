@@ -39,13 +39,13 @@ import (
 	"github.com/testcontainers/testcontainers-go"
 	"github.com/testcontainers/testcontainers-go/modules/k3s"
 
-	"github.com/mycarrier-devops/krakend-operator/test/utils"
+	"github.com/krakend-contrib/krakend-community-operator/operator/test/utils"
 )
 
 const (
 	// publishedChartRepo and publishedChartVersion name the last chart that ships
 	// the CRDs in crds/, which is what users upgrade from.
-	publishedChartRepo    = "https://mycarrier-devops.github.io/KrakenD-Operator"
+	publishedChartRepo    = "https://krakend-contrib.github.io/krakend-community-operator"
 	publishedChartVersion = "0.14.0"
 
 	// chartKubeVersionFloor is the Kubernetes version the repository chart

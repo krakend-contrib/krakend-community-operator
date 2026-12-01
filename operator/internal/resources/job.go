@@ -21,8 +21,8 @@ import (
 	"fmt"
 	"maps"
 
-	v1alpha1 "github.com/mycarrier-devops/krakend-operator/api/v1alpha1"
-	"github.com/mycarrier-devops/krakend-operator/internal/util/hash"
+	v1alpha1 "github.com/krakend-contrib/krakend-community-operator/operator/api/v1alpha1"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/util/hash"
 	batchv1 "k8s.io/api/batch/v1"
 	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/api/resource"
@@ -82,7 +82,7 @@ const (
 	defaultPostRestartTTLSecondsAfterFinished = int32(86400)
 
 	// postRestartWorkingDir is the default working directory: pods run as
-	// runAsUser 1000 (or a user override, e.g. prod's runAsUser:0), so the
+	// runAsUser 1000 (or a user override, e.g. runAsUser: 0), so the
 	// root-owned image root "/" needs a writable CWD for relative-path
 	// writes. "/home/node" was rejected since bash:5.2 lacks it (would be
 	// created root-owned). /tmp is backed by the "tmp" emptyDir volume
@@ -313,7 +313,7 @@ func effectivePostRestartServiceAccountName(spec *v1alpha1.PostRestartJobSpec, g
 //
 // Before this, the Job name/trigger was keyed on configChecksum alone: a
 // spec-only edit (e.g. a script fix) was invisible to the reconciler until
-// the next unrelated config change happened to roll a new checksum (nhig).
+// the next unrelated config change happened to roll a new checksum.
 // A later revision keyed on json.Marshal of the entire spec instead, which
 // over-corrected: any cosmetic edit (or operational-knob edit) also
 // re-triggered the Job.
@@ -513,9 +513,9 @@ func defaultPostRestartContainerSecurityContext() *corev1.SecurityContext {
 // mergeContainerSecurityContext merges a user-provided container
 // SecurityContext on top of the hardened defaults via
 // strategicMergeSecurityContext. This replaces the previous verbatim
-// replacement semantics, which meant a user setting e.g. runAsUser: 0 (as
-// prod does, for `curl`/`rdme` needing root) silently discarded the
-// hardened drop:ALL/ROFS/no-privilege-escalation defaults (8qln).
+// replacement semantics, which meant a user setting e.g. runAsUser: 0 (for
+// tools that need root) silently discarded the hardened
+// drop:ALL/ROFS/no-privilege-escalation defaults.
 func mergeContainerSecurityContext(user *corev1.SecurityContext) *corev1.SecurityContext {
 	base := *defaultPostRestartContainerSecurityContext()
 	merged := strategicMergeSecurityContext(base, user)
@@ -537,7 +537,7 @@ func defaultPostRestartPodSecurityContext() *corev1.PodSecurityContext {
 
 // mergePodSecurityContext merges a user-provided PodSecurityContext on top
 // of the hardened defaults via strategicMergeSecurityContext (see
-// mergeContainerSecurityContext for rationale — 8qln). A prod override of
+// mergeContainerSecurityContext for rationale). An override of
 // runAsUser: 0 keeps runAsNonRoot's sibling defaults (runAsGroup,
 // seccompProfile) intact unless the user also overrides them.
 //

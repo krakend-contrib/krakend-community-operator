@@ -27,9 +27,9 @@ import (
 	"go.opentelemetry.io/otel/codes"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
-	v1alpha1 "github.com/mycarrier-devops/krakend-operator/api/v1alpha1"
-	"github.com/mycarrier-devops/krakend-operator/internal/tracing"
-	"github.com/mycarrier-devops/krakend-operator/internal/tracing/tracingtest"
+	v1alpha1 "github.com/krakend-contrib/krakend-community-operator/operator/api/v1alpha1"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/tracing"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/tracing/tracingtest"
 )
 
 // A record logged through the context's logger inside a span names that

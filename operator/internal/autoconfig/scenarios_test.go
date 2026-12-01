@@ -29,7 +29,7 @@ import (
 	"testing"
 	"time"
 
-	v1alpha1 "github.com/mycarrier-devops/krakend-operator/api/v1alpha1"
+	v1alpha1 "github.com/krakend-contrib/krakend-community-operator/operator/api/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 )
@@ -466,7 +466,7 @@ func TestScenario_FullPipelineWithAllFeatures(t *testing.T) {
 	ac := &v1alpha1.KrakenDAutoConfig{
 		ObjectMeta: metav1.ObjectMeta{Name: "order-public-api", Namespace: "krakend-operator"},
 		Spec: v1alpha1.KrakenDAutoConfigSpec{
-			GatewayRef: v1alpha1.GatewayRef{Name: "mycarrier-public-api"},
+			GatewayRef: v1alpha1.GatewayRef{Name: "public-api"},
 		},
 	}
 	gen := NewGenerator()
@@ -495,8 +495,8 @@ func TestScenario_FullPipelineWithAllFeatures(t *testing.T) {
 	if !ok {
 		t.Fatal("missing endpoint order-public-api-uploadorder")
 	}
-	if upload.Spec.GatewayRef.Name != "mycarrier-public-api" {
-		t.Errorf("gatewayRef = %s, want mycarrier-public-api", upload.Spec.GatewayRef.Name)
+	if upload.Spec.GatewayRef.Name != "public-api" {
+		t.Errorf("gatewayRef = %s, want public-api", upload.Spec.GatewayRef.Name)
 	}
 	if upload.Labels["gateway.krakend.io/auto-generated"] != "true" {
 		t.Error("missing auto-generated label")

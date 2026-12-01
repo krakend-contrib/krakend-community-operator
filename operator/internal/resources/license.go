@@ -17,7 +17,7 @@ limitations under the License.
 package resources
 
 import (
-	v1alpha1 "github.com/mycarrier-devops/krakend-operator/api/v1alpha1"
+	v1alpha1 "github.com/krakend-contrib/krakend-community-operator/operator/api/v1alpha1"
 )
 
 // licenseKey is the key of the license in the Secret an ExternalSecret syncs,

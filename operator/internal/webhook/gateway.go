@@ -37,12 +37,12 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/webhook/admission"
 
-	v1alpha1 "github.com/mycarrier-devops/krakend-operator/api/v1alpha1"
-	"github.com/mycarrier-devops/krakend-operator/internal/configcheck"
-	"github.com/mycarrier-devops/krakend-operator/internal/fieldindex"
-	"github.com/mycarrier-devops/krakend-operator/internal/renderer"
-	"github.com/mycarrier-devops/krakend-operator/internal/resources"
-	"github.com/mycarrier-devops/krakend-operator/internal/tracing"
+	v1alpha1 "github.com/krakend-contrib/krakend-community-operator/operator/api/v1alpha1"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/configcheck"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/fieldindex"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/renderer"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/resources"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/tracing"
 )
 
 // GatewayValidator validates KrakenDGateway resources.
@@ -516,8 +516,7 @@ func validatePostRestartJob(
 // activeDeadlineSeconds expires, because the kubelet's EFFECTIVE
 // {runAsUser, runAsNonRoot} pair for the container resolves to {0, true}.
 //
-// Review id 3807285645 (#6): collapses what were three separate outcomes
-// into one rule. Previously:
+// One rule covers what were three separate outcomes. Previously:
 //  1. container-scope runAsUser: 0 (with runAsNonRoot unset everywhere) —
 //     rejected at admission.
 //  2. pod-scope runAsUser: 0 (with runAsNonRoot unset everywhere) — not
@@ -543,8 +542,8 @@ func validatePostRestartJob(
 //     pod scope), when the uid0 came from the POD scope only — this closes
 //     the outcome-3 hole while leaving outcome 2 (fully unset) alone, since
 //     the builder's own fixup already makes that combination safe at
-//     runtime. "Keep the builder fixup for the pod-unset case as
-//     defense-in-depth" (per review) — it remains the ONLY protection for
+//     runtime. Keep the builder fixup for the pod-unset case as
+//     defense-in-depth: it remains the ONLY protection for
 //     that combination on webhook-bypass paths (webhooks.enabled: false,
 //     cert-manager absent, webhook downtime — see docs/upgrade-guide.md).
 //
@@ -555,7 +554,7 @@ func validatePostRestartJob(
 // scope — see the containerOptsOut/podOptsOut
 // combination below.
 //
-// Review id 3807285627 (#2): the check is skipped entirely (ratcheted) on
+// The check is skipped entirely (ratcheted) on
 // an Update when none of the four fields it inspects
 // (securityContext.{runAsUser,runAsNonRoot}, podSecurityContext.
 // runAsNonRoot — podSecurityContext.runAsUser is intentionally included
@@ -739,9 +738,7 @@ func validateProbeReachability(p *field.Path, probe *corev1.Probe, defaultSideca
 	}
 
 	// Probes are dialed by the kubelet from the NODE network namespace, so an
-	// off-pod host bypasses pod-scoped egress NetworkPolicies. As of the
-	// 2026-08 fleet audit (PR #29) no live gateway set either probe, so this
-	// rejected nothing that was working at the time it landed.
+	// off-pod host bypasses pod-scoped egress NetworkPolicies.
 	if probe.HTTPGet != nil && probe.HTTPGet.Host != "" {
 		errs = append(errs, field.Forbidden(p.Child("httpGet", "host"),
 			"probe host must be the pod IP (leave unset)"))

@@ -47,11 +47,11 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/webhook"
 	"sigs.k8s.io/controller-runtime/pkg/webhook/admission"
 
-	v1alpha1 "github.com/mycarrier-devops/krakend-operator/api/v1alpha1"
-	"github.com/mycarrier-devops/krakend-operator/internal/configcheck"
-	"github.com/mycarrier-devops/krakend-operator/internal/renderer"
-	"github.com/mycarrier-devops/krakend-operator/internal/telemetry"
-	"github.com/mycarrier-devops/krakend-operator/internal/tracing/tracingtest"
+	v1alpha1 "github.com/krakend-contrib/krakend-community-operator/operator/api/v1alpha1"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/configcheck"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/renderer"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/telemetry"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/tracing/tracingtest"
 )
 
 // tracedValidators returns the validators over objs, with the real checker,

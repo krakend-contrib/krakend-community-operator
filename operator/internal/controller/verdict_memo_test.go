@@ -5,7 +5,7 @@ import (
 
 	"k8s.io/apimachinery/pkg/types"
 
-	"github.com/mycarrier-devops/krakend-operator/internal/configcheck"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/configcheck"
 )
 
 var memoOwner = types.NamespacedName{Namespace: "ns", Name: "gw"}

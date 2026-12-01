@@ -25,9 +25,9 @@ import (
 	"go.opentelemetry.io/otel/trace"
 	"sigs.k8s.io/controller-runtime/pkg/webhook"
 
-	"github.com/mycarrier-devops/krakend-operator/internal/telemetry"
-	"github.com/mycarrier-devops/krakend-operator/internal/tracing"
-	"github.com/mycarrier-devops/krakend-operator/internal/tracing/tracingtest"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/telemetry"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/tracing"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/tracing/tracingtest"
 )
 
 const hookPath = "/validate-gateway-krakend-io-v1alpha1-krakendendpoint"

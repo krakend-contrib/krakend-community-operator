@@ -56,13 +56,13 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/predicate"
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
 
-	v1alpha1 "github.com/mycarrier-devops/krakend-operator/api/v1alpha1"
-	"github.com/mycarrier-devops/krakend-operator/internal/configcheck"
-	"github.com/mycarrier-devops/krakend-operator/internal/fieldindex"
-	"github.com/mycarrier-devops/krakend-operator/internal/renderer"
-	"github.com/mycarrier-devops/krakend-operator/internal/resources"
-	"github.com/mycarrier-devops/krakend-operator/internal/tracing"
-	"github.com/mycarrier-devops/krakend-operator/internal/util/license"
+	v1alpha1 "github.com/krakend-contrib/krakend-community-operator/operator/api/v1alpha1"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/configcheck"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/fieldindex"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/renderer"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/resources"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/tracing"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/util/license"
 )
 
 // KrakenDGatewayReconciler reconciles a KrakenDGateway object.
@@ -331,7 +331,7 @@ func (r *KrakenDGatewayReconciler) Reconcile(ctx context.Context, req ctrl.Reque
 // are still reconciled on every gateway event, and garbage collected through
 // their owner references.
 //
-// Escape-hatch watch dependency (review id 3805157515, #11): the
+// Escape-hatch watch dependency: the
 // docs/upgrade-guide.md status-patch escape hatch
 // (`kubectl patch krakendgateway <name> --subresource=status --type=merge
 // -p '{"status":{"lastPostRestartJobChecksum":""}}'`) relies on the
@@ -1591,7 +1591,7 @@ func refuseUncontrolledDeployment(gw *v1alpha1.KrakenDGateway, dep *appsv1.Deplo
 // with a short prefix of the combined checksum (see
 // resources.PostRestartJobChecksum) so each (config, postRestartJob spec)
 // revision pair produces at most one Job under that name, ever — including
-// a spec-only edit, not just a krakend.json change (nhig root cause 2). The
+// a spec-only edit, not just a krakend.json change. The
 // Job is only created, or re-created, after the Deployment has converged on
 // the applied config, image and plugins (see deploymentConverged).
 //
@@ -1599,12 +1599,11 @@ func refuseUncontrolledDeployment(gw *v1alpha1.KrakenDGateway, dep *appsv1.Deplo
 // server: it guards against TTLSecondsAfterFinished's cleanup GC'ing a
 // finished Job and the next reconcile silently recreating (and
 // re-executing) it purely because the object disappeared, not because the
-// config or spec changed (nhig root cause 1 — the field was previously
-// written but never read). When the checksum matches, the actual decision
+// config or spec changed. When the checksum matches, the actual decision
 // (skip vs. re-create) is delegated to reconcileExistingPostRestartRevision,
-// which distinguishes "ran and succeeded" from "ran and failed" (review id
-// 3805157426, #2) — see its doc comment for the loop-safety and
-// no-over-trigger properties that distinction preserves.
+// which distinguishes "ran and succeeded" from "ran and failed" — see its
+// doc comment for the loop-safety and no-over-trigger properties that
+// distinction preserves.
 func (r *KrakenDGatewayReconciler) reconcilePostRestartJob(
 	ctx context.Context,
 	gw *v1alpha1.KrakenDGateway,
@@ -1615,10 +1614,10 @@ func (r *KrakenDGatewayReconciler) reconcilePostRestartJob(
 	configChecksum := in.appliedChecksum
 	spec := gw.Spec.PostRestartJob
 	if spec == nil || !spec.Enabled || spec.Script == "" {
-		// review id 3807285652 (#7): postRestartJob is off (unset, disabled,
-		// or misconfigured with an empty script — the webhook rejects the
-		// empty-script case at admission, but this is defense-in-depth for
-		// webhook-bypass paths, see #9). Clear any conditions a PRIOR
+		// postRestartJob is off (unset, disabled, or misconfigured with an
+		// empty script — the webhook rejects the empty-script case at
+		// admission, but this is defense-in-depth for webhook-bypass paths
+		// such as webhooks.enabled: false). Clear any conditions a PRIOR
 		// reconcile set while it WAS enabled — otherwise `kubectl describe
 		// krakendgateway` keeps showing a stale PostRestartJobSkipped /
 		// PostRestartJobReadOnlyRootFilesystem condition forever after the
@@ -1653,7 +1652,7 @@ func (r *KrakenDGatewayReconciler) reconcilePostRestartJob(
 		return r.reconcileExistingPostRestartRevision(ctx, gw, spec, jobName, jobChecksum, in)
 	}
 
-	// review id 3807285652 (#7): the Deployment-not-found / not-yet-converged
+	// The Deployment-not-found / not-yet-converged
 	// early returns below (see postRestartRolloutDone) deliberately do NOT
 	// touch PostRestartJobSkipped/ROFS conditions, unlike the
 	// disabled/empty guard above. These describe an in-progress rollout, not
@@ -1677,10 +1676,8 @@ func (r *KrakenDGatewayReconciler) reconcilePostRestartJob(
 		// itself is correct in every sub-case below (this Job's checksum
 		// DOES match the current revision) — only the reported reason/
 		// message need to distinguish "adopted, this reconcile did not
-		// create anything" from an actual Create (review id 3811443603,
-		// #7; also fixes the pre-existing quirk where every adoption, not
-		// just the interrupted-recreate one, was reported under
-		// ReasonPostRestartJobCreated).
+		// create anything" from an actual Create, so no adoption is
+		// reported under ReasonPostRestartJobCreated.
 		gw.Status.LastPostRestartJobChecksum = jobChecksum
 		reason := v1alpha1.ReasonPostRestartJobAdopted
 		message := fmt.Sprintf("post-restart Job %s already exists for checksum %s", jobName, jobChecksum)
@@ -1688,8 +1685,8 @@ func (r *KrakenDGatewayReconciler) reconcilePostRestartJob(
 			// This branch is reached when the checksum wasn't already
 			// recorded as this revision's (e.g. the recreate path of
 			// reconcileExistingPostRestartRevision cleared it before a
-			// Delete that then failed transiently — review id 3807285616,
-			// #1b — leaving the OLD failed Job in place under this name; or
+			// Delete that then failed transiently, leaving the OLD failed
+			// Job in place under this name; or
 			// a prior status write was lost before it could record a Job
 			// that had already run and failed). Either way, say so plainly
 			// instead of implying a healthy "created"/"exists" outcome for
@@ -1705,7 +1702,7 @@ func (r *KrakenDGatewayReconciler) reconcilePostRestartJob(
 			)
 		}
 		r.setPostRestartJobSkippedCondition(gw, metav1.ConditionFalse, reason, message)
-		// review id 3807285633 (#3b): backfill the ROFS posture condition
+		// Backfill the ROFS posture condition
 		// on this skip/exists path too — not just on create/re-create —
 		// so a gateway whose Job already exists from a prior reconcile
 		// (e.g. after a controller restart, before status caught up)
@@ -1745,10 +1742,9 @@ func (r *KrakenDGatewayReconciler) reconcilePostRestartJob(
 // reconcileExistingPostRestartRevision handles the case where
 // gw.Status.LastPostRestartJobChecksum already matches the current
 // (config, postRestartJob-spec) revision's checksum — i.e. a Job for this
-// exact revision was created at some point. Review id 3805157426 (#2):
-// previously this state always meant "skip, unconditionally" (the guard
-// could not distinguish "ran and succeeded" from "ran and failed"). This
-// now branches on the Job's observable outcome:
+// exact revision was created at some point. Rather than always skipping
+// (which could not distinguish "ran and succeeded" from "ran and failed"),
+// this branches on the Job's observable outcome:
 //
 //  1. Job object gone (TTL-GC'd or `kubectl delete job`'d): outcome is
 //     unobservable, so always skip — never guess. This preserves
@@ -1767,8 +1763,8 @@ func (r *KrakenDGatewayReconciler) reconcilePostRestartJob(
 //     (activeDeadlineSeconds/backoffLimit/tmpSizeLimit — see
 //     postRestartJobProjection, which deliberately excludes them from the
 //     checksum/name so purely-cosmetic edits don't re-trigger) that are
-//     explicitly SET differ from the existing failed Job's (review id
-//     3807285637, #4: comparing the freshly-BUILT desired Job — which
+//     explicitly SET differ from the existing failed Job's (comparing
+//     the freshly-BUILT desired Job — which
 //     always carries the operator's CURRENT defaults for any knob the user
 //     left unset — against the existing Job would make a future default
 //     bump alone (no user spec change at all) look like a knob edit and
@@ -1783,14 +1779,14 @@ func (r *KrakenDGatewayReconciler) reconcilePostRestartJob(
 //     and TestPostRestartJobExecutionKnobsChanged_DefaultOnlyDiffDoesNotTrigger.
 //     Since the checksum (and therefore the Job name) is unchanged by
 //     definition in this branch, re-creating means delete-then-create under
-//     the same name, not a new name — see review id 3807285616 (#1) on
-//     this function's handling of that Delete-then-Create sequence not
-//     being atomic.
+//     the same name, not a new name — see the comment above the re-create
+//     below on this function's handling of that Delete-then-Create
+//     sequence not being atomic.
 //     A re-create runs the script again, so it first waits for the rollout
 //     to finish, as a first run does; until then nothing is touched.
 //
 // Every branch above except a re-create still waiting for the rollout also
-// backfills the ROFS posture condition (review id 3807285633, #3b) — not
+// backfills the ROFS posture condition — not
 // just create/re-create — so an already-run gateway that never hits this
 // function's create path again still carries the posture signal.
 func (r *KrakenDGatewayReconciler) reconcileExistingPostRestartRevision(
@@ -1812,12 +1808,12 @@ func (r *KrakenDGatewayReconciler) reconcileExistingPostRestartRevision(
 					"status.lastPostRestartJobChecksum to force a re-run)",
 				jobChecksum,
 			))
-		// review id 3807285633 (#3b): the Job object is gone, but the
+		// The Job object is gone, but the
 		// steady-state posture signal is still worth reporting — build an
 		// ephemeral (never Created) Job purely to derive what the ROFS
-		// posture WAS for this revision, from the current spec. This is
-		// the "already-run gateway" case the create/re-create-only
-		// backfill missed entirely.
+		// posture WAS for this revision, from the current spec. This covers
+		// an already-run gateway, which never reaches the create/re-create
+		// branches again.
 		synthetic := &batchv1.Job{ObjectMeta: metav1.ObjectMeta{Name: jobName, Namespace: gw.Namespace}}
 		resources.BuildPostRestartJob(synthetic, gw, configChecksum, jobChecksum)
 		r.recordPostRestartJobROFSCondition(gw, synthetic)
@@ -1849,19 +1845,18 @@ func (r *KrakenDGatewayReconciler) reconcileExistingPostRestartRevision(
 	}
 
 	// Failed. Compare the USER's spec knobs (nil-vs-set) against the
-	// existing failed Job — see postRestartJobExecutionKnobsChanged (review
-	// id 3807285637, #4) — and build the desired Job fresh from the current
+	// existing failed Job — see postRestartJobExecutionKnobsChanged — and
+	// build the desired Job fresh from the current
 	// spec for the actual re-create below. script, image, etc. changes
 	// already produce a new checksum/name and are handled by the caller's
 	// create path, not here.
 	if !postRestartJobExecutionKnobsChanged(spec, existing) {
-		// Wording note (review id 3811443580, #5): this branch is also
-		// reached when the user REMOVES a previously-set knob override
-		// (spec.BackoffLimit etc. goes from set to nil) rather than only
-		// when the knobs are genuinely identical — postRestartJobExecutionKnobsChanged
-		// is guarded by "spec.X != nil", so a removed override is invisible
-		// to it (see that function's doc, review id 3807285637 #4, for why
-		// this is the accepted trade-off, not a bug). The message must not
+		// This branch is also reached when the user REMOVES a previously-set
+		// knob override (spec.BackoffLimit etc. goes from set to nil) rather
+		// than only when the knobs are genuinely identical —
+		// postRestartJobExecutionKnobsChanged is guarded by "spec.X != nil",
+		// so a removed override is invisible to it (see that function's doc
+		// for why this is the accepted trade-off, not a bug). The message must not
 		// claim "unchanged" in that case, since the user did change the
 		// spec; it just wasn't detected as a retry-triggering edit.
 		r.setPostRestartJobSkippedCondition(gw, metav1.ConditionTrue, v1alpha1.ReasonPostRestartJobAlreadyRun,
@@ -1891,7 +1886,7 @@ func (r *KrakenDGatewayReconciler) reconcileExistingPostRestartRevision(
 	desired := &batchv1.Job{ObjectMeta: metav1.ObjectMeta{Name: jobName, Namespace: gw.Namespace}}
 	resources.BuildPostRestartJob(desired, gw, configChecksum, jobChecksum)
 
-	// review id 3807285616 (#1): a Delete-then-Create recreate is not
+	// A Delete-then-Create recreate is not
 	// atomic — a Create failure (transient API error) or a process crash
 	// between the two calls can strand this revision forever: the Job
 	// would be gone, but gw.Status.LastPostRestartJobChecksum (persisted in
@@ -1902,10 +1897,10 @@ func (r *KrakenDGatewayReconciler) reconcileExistingPostRestartRevision(
 	// this revision.
 	//
 	// Fix: synchronously clear and flush the checksum via Status().Update
-	// BEFORE the Delete (crash variant, #1b — protects against a crash
-	// between Delete and Create: the persisted status no longer claims
-	// this revision already ran). If Create then fails for a transient
-	// reason after a successful Delete (#1a), the checksum is already
+	// BEFORE the Delete (protects against a crash between Delete and
+	// Create: the persisted status no longer claims this revision already
+	// ran). If Create then fails for a transient reason after a successful
+	// Delete, the checksum is already
 	// cleared and flushed, so no further write is needed before returning
 	// the error — the next reconcile falls through to
 	// reconcilePostRestartJob's top-level create path (Get existing Job by
@@ -1928,19 +1923,19 @@ func (r *KrakenDGatewayReconciler) reconcileExistingPostRestartRevision(
 	}
 	if err := r.Create(ctx, desired); err != nil {
 		if errors.IsAlreadyExists(err) {
-			// review id 3807285616 (#1c): tolerate AlreadyExists —
-			// background-delete propagation race. DeletePropagationBackground
+			// Tolerate AlreadyExists — background-delete propagation race. DeletePropagationBackground
 			// returns as soon as the delete is accepted, not once the object
 			// is actually gone; the just-deleted Job's removal may still be
 			// in flight when this Create lands under the same name.
-			// Symmetric with the create-path handling above (~L941-945):
+			// Symmetric with the create path's handling in
+			// reconcilePostRestartJob:
 			// don't error, don't set status here — the checksum was already
 			// cleared above, so a subsequent reconcile's "Job already
 			// exists" branch (or this branch again) observes the object and
 			// reconciles status/conditions/checksum then.
 			return nil
 		}
-		// #1a: Create failed for a reason other than AlreadyExists, after a
+		// Create failed for a reason other than AlreadyExists, after a
 		// successful Delete. The checksum was already cleared and flushed
 		// above, so the next reconcile retries the create path from
 		// scratch instead of treating this revision as
@@ -1986,14 +1981,13 @@ func (r *KrakenDGatewayReconciler) postRestartRolloutDone(
 }
 
 // setPostRestartJobSkippedCondition records the last skip/create decision
-// for the post-restart Job guard. Review id 3805157450 (#4): this is now
-// set on every branch of the guard's DECISION logic (skip AND
-// create/re-create), not only when skipping — previously it was only ever
-// set to True, so `kubectl describe` could show a stale True condition from
-// a prior revision even after a new Job was successfully created for the
-// current one.
+// for the post-restart Job guard. It is set on every branch of the guard's
+// DECISION logic (skip AND create/re-create), not only when skipping — a
+// condition only ever set to True would let `kubectl describe` show a stale
+// True condition from a prior revision even after a new Job was
+// successfully created for the current one.
 //
-// Correction (review id 3807285652, #7): "every branch" means every branch
+// "Every branch" means every branch
 // reachable once postRestartJob is enabled/configured with script and
 // config checksum present AND the Deployment has converged on the applied
 // config, image and plugins — i.e. every branch of
@@ -2021,15 +2015,15 @@ func (r *KrakenDGatewayReconciler) setPostRestartJobSkippedCondition(
 
 // recordPostRestartJobROFSCondition sets an informational status Condition
 // reporting the post-restart Job container's effective
-// readOnlyRootFilesystem posture. Originally set only on Job create/
-// re-create (review id 3805157497, #9); review id 3807285633 (#3b) backfills
-// it onto every skip/exists branch too (see reconcileExistingPostRestartRevision
-// and the "Job already exists" branch of reconcilePostRestartJob) so a
+// readOnlyRootFilesystem posture. It is set on Job create/re-create and
+// backfilled onto every skip/exists branch too (see
+// reconcileExistingPostRestartRevision and the "Job already exists" branch
+// of reconcilePostRestartJob) so a
 // steady-state gateway whose Job already ran — and therefore never touches
 // the create/re-create branches again — still carries the posture signal,
 // not only gateways that happen to be creating a Job on this reconcile.
 //
-// Review id 3807285633 (#3d): effectiveROFS is derived from the BUILT Job's
+// effectiveROFS is derived from the BUILT Job's
 // container SecurityContext (job.Spec.Template...), not the raw user spec
 // — job already reflects mergeContainerSecurityContext's hardened-default
 // merge (internal/resources/job.go), so reading it here can never drift
@@ -2039,7 +2033,7 @@ func (r *KrakenDGatewayReconciler) setPostRestartJobSkippedCondition(
 //
 // The admission-time warning in internal/webhook/webhook.go only fires in
 // the narrower case of workingDir overridden outside /tmp. This condition
-// covers the common prod case too — an unset (default) workingDir with a
+// covers the common case too — an unset (default) workingDir with a
 // script that still writes outside /tmp (e.g. `npm install -g`) — without
 // analyzing the script, and — unlike admission.Warnings, which GitOps
 // appliers (ArgoCD, Flux, ...) commonly swallow — is visible via `kubectl
@@ -2064,7 +2058,7 @@ func (r *KrakenDGatewayReconciler) recordPostRestartJobROFSCondition(
 		return
 	}
 
-	// review id 3807285633 (#3a): a tmpSizeLimit of "0" is the emptyDir
+	// A tmpSizeLimit of "0" is the emptyDir
 	// convention for "unbounded" (no cap enforced by the kubelet), not a
 	// literal zero-byte limit — route it to the same "unbounded" message
 	// as an entirely-unset limit instead of misleadingly rendering "0".
@@ -2091,7 +2085,7 @@ func (r *KrakenDGatewayReconciler) recordPostRestartJobROFSCondition(
 // CreateOrUpdate mutate callback, so this reads the actual rendered maps
 // (post-merge-fixup), not the raw v1alpha1.DragonflySpec — mirroring
 // recordPostRestartJobROFSCondition's "read the built object" approach
-// (review id 3807285633, #3d) so this can never drift from what
+// so this can never drift from what
 // BuildDragonfly actually produced.
 func (r *KrakenDGatewayReconciler) recordDragonflyRunAsRootCondition(
 	gw *v1alpha1.KrakenDGateway, df *unstructured.Unstructured,
@@ -2149,7 +2143,7 @@ func (r *KrakenDGatewayReconciler) recordDragonflyRunAsRootCondition(
 
 // postRestartJobContainerSecurityContext locates the post-restart
 // container's effective (post-merge) SecurityContext on a built Job, or nil
-// if the container is absent. Review id 3807285633 (#3d): reading this off
+// if the container is absent. Reading this off
 // the BUILT Job — rather than the raw user spec.SecurityContext — means the
 // ROFS condition can never drift from what mergeContainerSecurityContext
 // (internal/resources/job.go) actually applied.
@@ -2199,10 +2193,10 @@ func postRestartJobFailed(job *batchv1.Job) bool {
 // script can actually complete — a too-short activeDeadlineSeconds,
 // too-low backoffLimit, or too-small tmpSizeLimit all produce a failure
 // that looks identical to a genuine script bug. This is the only situation
-// review id 3805157426 (#2) allows to re-create a FAILED Job without a
-// checksum (and therefore name) change.
+// in which reconcileExistingPostRestartRevision re-creates a FAILED Job
+// without a checksum (and therefore name) change.
 //
-// Review id 3807285637 (#4): this compares spec (the raw
+// This compares spec (the raw
 // PostRestartJobSpec, nil-vs-set) rather than a freshly-BUILT desired Job.
 // A built Job always carries the operator's CURRENT default for any knob
 // the user left unset (see resources.BuildPostRestartJob) — comparing that

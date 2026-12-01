@@ -35,11 +35,11 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client/interceptor"
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
 
-	v1alpha1 "github.com/mycarrier-devops/krakend-operator/api/v1alpha1"
-	"github.com/mycarrier-devops/krakend-operator/internal/renderer"
-	"github.com/mycarrier-devops/krakend-operator/internal/resources"
-	"github.com/mycarrier-devops/krakend-operator/internal/util/hash"
-	"github.com/mycarrier-devops/krakend-operator/internal/util/license"
+	v1alpha1 "github.com/krakend-contrib/krakend-community-operator/operator/api/v1alpha1"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/renderer"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/resources"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/util/hash"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/util/license"
 )
 
 // mockLicenseParser returns info, or err, for any license data.

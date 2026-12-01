@@ -1,4 +1,4 @@
-# Upgrade Guide — KrakenD Operator
+# Upgrade Guide — Community Kubernetes Operator for KrakenD
 
 ## General Upgrade Procedure
 
@@ -13,7 +13,7 @@ operator. Do not apply them by hand:
 
    ```bash
    helm repo update
-   helm upgrade krakend-operator krakend-operator/krakend-operator \
+   helm upgrade krakend-operator krakend-contrib/krakend-community-operator \
      -n krakend-operator-system --version "$VERSION"
    ```
 
@@ -190,7 +190,7 @@ there:
 |---|---|
 | `crds/` of a chart before this change, Helm 3 | `helm` (update) |
 | `crds/` of a chart before this change, Helm 4 | `helm` (apply) |
-| `kubectl apply --server-side`, which these docs used to tell you to run | `kubectl` |
+| `kubectl apply --server-side` | `kubectl` |
 | `kubectl apply` (a `make deploy` install) | `kubectl-client-side-apply` |
 | The one-time migration | `helm` alone: `helm upgrade --take-ownership` on Helm 3, and with `--server-side=true --force-conflicts` on Helm 4 |
 
@@ -340,6 +340,34 @@ so there is no other route back. After migrating a `make deploy` install,
 
 ---
 
+## Unreleased — New home, chart name and image
+
+The project moved to [krakend-contrib/krakend-community-operator](https://github.com/krakend-contrib/krakend-community-operator)
+as a community project. It is not developed, maintained or supported by
+KrakenD (see [SUPPORT.md](../SUPPORT.md)).
+
+| | Before | Now |
+|---|---|---|
+| Helm repository | `https://mycarrier-devops.github.io/KrakenD-Operator` | `https://krakend-contrib.github.io/krakend-community-operator` |
+| Chart name | `krakend-operator` | `krakend-community-operator` |
+| Image | `ghcr.io/mycarrier-devops/krakend-operator` | `ghcr.io/krakend-contrib/krakend-community-operator` |
+
+Nothing else changed: the CRD API group (`gateway.krakend.io`), resource
+names, labels, selectors and metric names are the same, so an existing release
+upgrades in place. Add the new repository and point the upgrade at the new
+chart name:
+
+```bash
+helm repo add krakend-contrib https://krakend-contrib.github.io/krakend-community-operator
+helm repo update
+helm upgrade krakend-operator krakend-contrib/krakend-community-operator \
+  -n krakend-operator-system --version "$VERSION"
+```
+
+If you pin `image.repository` in your values, change it to the new image.
+
+---
+
 ## Unreleased — AutoConfig continuous reconciliation, drift repair and resync
 
 The AutoConfig controller is now watch-driven with a resync backstop, and
@@ -424,9 +452,9 @@ idle.
   of an `example` field, the content of an `examples` field and everything
   inside an Example Object that an `examples` entry points to (its `value`,
   or a raw payload file) are data, so a `{"$ref": "…"}` in them is neither
-  resolved nor rewritten, and a fetch that cannot succeed no longer fails the
-  sync (this fixes a regression in the fail-closed behaviour above: such a
-  spec went to `SpecFetchFailed` on every resync). An Example Object's own
+  resolved nor rewritten, and a fetch that cannot succeed does not fail the
+  sync (such a spec would otherwise go to `SpecFetchFailed` on every
+  resync). An Example Object's own
   `$ref`, an entry of `examples` or of `components.examples` that is itself a
   `{"$ref": "…"}`, is still fetched and still fails the sync closed, as does
   a link of a root `$ref` chain in the fetched target. The target is inlined
@@ -657,8 +685,7 @@ The operator now validates rendered configs with `krakend check -t -n -c`.
 binary; the previous `-l` downloaded the schema from the KrakenD website on
 every validation. Validation no longer needs egress from the operator pod,
 no longer fails while that site is unreachable, and its verdict changes only
-with an operator upgrade. The built-in schema gave the same verdict as the
-online one on every config tested. Each validation run is limited to 30
+with an operator upgrade. Each validation run is limited to 30
 seconds. This is the gateway controller's check. Admission runs the same
 checker without `-t` (`krakend check -n`) and relies on the route check for
 what `-t` catches (see *Complete admission*).
@@ -1099,7 +1126,7 @@ What changes for you:
 - A gateway with no Enterprise license rolls its pods on upgrade (the pod
   template gains the image annotation and the new ConfigMap name). It now
   reports `Progressing=True`, phase `Deploying` and `Ready` not `True` until
-  that roll completes, as this guide always said.
+  that roll completes.
 - A deleted Deployment reads `Deploying` while it is recreated, not
   `Ready=True`/`Running` followed by `Error`.
 - A rollout stays reported when a status write fails or the cache is behind,
@@ -1544,8 +1571,7 @@ an integer value, `^[0-9]+(ns|ms|us|µs|s|m|h)$`, for example `30s`; values
 like `1h30m` or `1.5s` are rejected by KrakenD.
 
 A gateway that sets it was failing validation and held at its last-known-good
-config, so on upgrade it applies all of its pending changes at once. No live
-gateway is known to set it.
+config, so on upgrade it applies all of its pending changes at once.
 
 ### Dragonfly, ExternalSecret and VirtualService are watched
 
@@ -2463,7 +2489,7 @@ endpoints are serving.
   or `PartiallyAccepted`, `status.conflicts` names the stale endpoint as
   winner, an `EndpointConflict` Warning fires, and the AutoConfig reads
   `EndpointsNotReady`. The moved route is not served until the cause of the 422
-  is fixed: this is the accepted write-time remainder. When the last status
+  is fixed; this is a known limit of the write-time check. When the last status
   already records the rejection (`EndpointRejected`), the precheck keeps the
   stale endpoints in its model and holds the sibling instead.
 - **Concurrency, slots and deadline.** Up to 4 AutoConfigs reconcile at once.
@@ -3417,13 +3443,13 @@ kubectl delete --ignore-not-found clusterrole krakend-operator-manager-role krak
 # The CRDs stay. Mark them keep, then let the install adopt them.
 kubectl annotate crd krakend{gateways,endpoints,backendpolicies,autoconfigs}.gateway.krakend.io \
   helm.sh/resource-policy=keep --overwrite
-helm repo add krakend-operator https://mycarrier-devops.github.io/KrakenD-Operator
+helm repo add krakend-contrib https://krakend-contrib.github.io/krakend-community-operator
 helm repo update
 #    Helm 3.18 or later:
-helm install krakend-operator krakend-operator/krakend-operator -n "$NS" --version "$VERSION" \
+helm install krakend-operator krakend-contrib/krakend-community-operator -n "$NS" --version "$VERSION" \
   --take-ownership --set replicaCount=1 --set-string 'nodeSelector.kubernetes\.io/os=linux'
 #    Helm 4:
-helm install krakend-operator krakend-operator/krakend-operator -n "$NS" --version "$VERSION" \
+helm install krakend-operator krakend-contrib/krakend-community-operator -n "$NS" --version "$VERSION" \
   --take-ownership --force-conflicts --set replicaCount=1 --set-string 'nodeSelector.kubernetes\.io/os=linux'
 ```
 
@@ -3503,10 +3529,10 @@ kubectl annotate crd "${CRDS[@]}" helm.sh/resource-policy=keep --overwrite
 # 3. Upgrade, adopting the CRDs into the release. Use the line for your Helm.
 helm repo update
 #    Helm 3.18 or later:
-helm upgrade krakend-operator krakend-operator/krakend-operator -n "$NS" --version "$VERSION" \
+helm upgrade krakend-operator krakend-contrib/krakend-community-operator -n "$NS" --version "$VERSION" \
   --take-ownership
 #    Helm 4:
-helm upgrade krakend-operator krakend-operator/krakend-operator -n "$NS" --version "$VERSION" \
+helm upgrade krakend-operator krakend-contrib/krakend-community-operator -n "$NS" --version "$VERSION" \
   --take-ownership --server-side=true --force-conflicts
 
 # 4. Verify: each CRD names the release and carries keep, and the release holds four CRDs.
@@ -3583,8 +3609,7 @@ Two things to know before rolling this out.
    Adding a probe changes the PodTemplateSpec, which changes the
    pod-template-hash and produces a new ReplicaSet. It is zero-downtime by
    construction (`MaxSurge: 1 / MaxUnavailable: 0`), but it is unannounced, so
-   schedule it like any other production rollout. Affected today: the dev,
-   preprod and prod `api-gateway` gateways.
+   schedule it like any other production rollout.
 
    It does **not** re-fire the post-restart Job. The pod-template annotation is
    the config checksum, and Job identity is the config checksum plus the
@@ -3592,8 +3617,8 @@ Two things to know before rolling this out.
 
 2. **The sidecar can now be killed and restarted by the kubelet.** A container
    that could previously only sit wedged will now show `RESTARTS` and, if the
-   failure persists, `CrashLoopBackOff`. See *ReadMe Publishing
-   (postRestartJob)* in `docs/runbook.md` for what that looks like and how to
+   failure persists, `CrashLoopBackOff`. See *Example: Publishing the OpenAPI
+   Spec (postRestartJob)* in `docs/runbook.md` for what that looks like and how to
    triage it.
 
 The default probe is a shallow TCP check on the openapi port
@@ -3619,8 +3644,8 @@ webhook; see the field documentation via
 ## v0.13.4 — postRestartJob hardening (breaking behavior change)
 
 This release changes the post-restart Job (`spec.postRestartJob`) in ways
-that affect every gateway with it enabled, including production gateways
-running `podSecurityContext.runAsUser: 0`. Read this before upgrading any
+that affect every gateway with it enabled, including gateways whose Job runs
+as root (`podSecurityContext.runAsUser: 0`). Read this before upgrading any
 cluster with `postRestartJob.enabled: true`.
 
 1. **Container hardening now applies by default.** The post-restart Job
@@ -3632,19 +3657,16 @@ cluster with `postRestartJob.enabled: true`.
    which writes to the image's global npm prefix on the root filesystem —
    it will now fail.** Override `spec.postRestartJob.securityContext.readOnlyRootFilesystem: false`
    for that script, or update the script to install/write under `/tmp`
-   (e.g. `npm config set prefix /tmp/npm-global` first). **Known affected
-   consumer:** the production `api-gateway` postRestartJob script in
-   `AppCluster-Infrastructure/single_cluster/production-csp/config/api-gateway/mycarrier-prod.yaml`
-   runs `npm install -g rdme` with no container `securityContext` override —
-   this MUST be updated (either the script or an explicit
-   `readOnlyRootFilesystem: false` override) before this operator version is
-   rolled out to prod, or the job will fail on every run. (Since 2026-08 the
-   gateway CRs use the pre-baked `ci/rdme-publisher` image — rdme is no
-   longer installed at runtime; see *ReadMe Publishing (postRestartJob)* in
-   docs/runbook.md.)
+   (e.g. `npm config set prefix /tmp/npm-global` first). **If your script
+   installs tools at runtime** (for example `npm install -g <tool>`) and sets
+   no container `securityContext` override, update the script or set an
+   explicit `readOnlyRootFilesystem: false` override before rolling this
+   operator version out, or the job will fail on every run. Baking the tool
+   into the image avoids this; see *Example: Publishing the OpenAPI Spec
+   (postRestartJob)* in docs/runbook.md.
 2. **`securityContext`/`podSecurityContext` now MERGE instead of REPLACE.**
    Previously, setting any field in `spec.postRestartJob.securityContext` or
-   `podSecurityContext` discarded ALL hardened defaults (e.g. prod's
+   `podSecurityContext` discarded ALL hardened defaults (e.g. setting
    `runAsUser: 0` silently dropped `drop: ["ALL"]` and the seccomp profile).
    Now only the fields you set are overridden; unset fields keep the
    hardened default. This is strictly safer than before, but review your
@@ -3674,7 +3696,7 @@ cluster with `postRestartJob.enabled: true`.
    script can complete: a too-short `activeDeadlineSeconds`, too-low
    `backoffLimit`, or too-small `tmpSizeLimit` all produce a failure
    indistinguishable from a genuine script bug. To keep that fixable without
-   reintroducing the pre-PR over-trigger, the reconciler's failure-signal
+   re-running the Job on every edit of those fields, the reconciler's failure-signal
    gate (item 4 below) re-runs the CURRENT Job in place — same checksum,
    same name — when one of those three knobs changes on a Job that FAILED;
    it never does so for a Job that SUCCEEDED.
@@ -3684,9 +3706,8 @@ cluster with `postRestartJob.enabled: true`.
    checksum written by <= v0.13.3) can never match the new combined
    checksum. Every gateway with `postRestartJob.enabled: true` therefore
    runs its script exactly once immediately after the new operator starts,
-   with no config or spec change — fix the prod `npm install -g rdme`
-   script (item 1) *before* rolling the image, not after; this is a hard
-   prerequisite of shipping the image, not a trailing follow-up. Expect the
+   with no config or spec change — fix any script
+   affected by item 1 *before* upgrading the operator, not after. Expect the
    pre-upgrade Job object to linger alongside the new one until its 24h TTL
    expires — both share the `app.kubernetes.io/component: post-restart-job`
    label, so dashboards will show duplicates for up to 24h. **Rolling back
@@ -3697,9 +3718,8 @@ cluster with `postRestartJob.enabled: true`.
    `gw.status.lastPostRestartJobChecksum` is now read (previously
    write-only) to skip recreation when `TTLSecondsAfterFinished` garbage
    collects a finished Job object for a revision that already ran. If any
-   workflow was relying on the previous (undocumented, believed-unintended)
-   daily re-run cadence, it will need an explicit periodic trigger instead
-   (e.g. a CronJob) — see PR description for the by-design determination.
+   workflow was relying on the previous (undocumented) daily re-run cadence,
+   it needs an explicit periodic trigger instead (e.g. a CronJob).
 
    Two remediation paths people may be used to no longer work the same way:
    - **`kubectl delete job <name>` is now a no-op.** The delete re-enqueues a
@@ -3720,9 +3740,9 @@ cluster with `postRestartJob.enabled: true`.
      skipped for this revision); use the escape hatch below to force a
      re-run once you've deleted the Job.
    - **A Job that exhausts `backoffLimit` due to a transient external
-     failure (npm registry outage, DNS blip, ...) will not retry on its
-     own** just from the passage of time. Pre-PR this self-healed within
-     ~24h via TTL GC + recreate; post-PR the reconciler DOES distinguish
+     failure (a package registry outage, a DNS blip, ...) will not retry on its
+     own** just from the passage of time. Before this release it self-healed within
+     ~24h via TTL GC + recreate; now the reconciler DOES distinguish
      "ran and failed" from "ran and succeeded" for a still-observable Job
      object (it reads `status.conditions[type=Failed/Complete]`), so a
      targeted retry is available: bump `activeDeadlineSeconds`,
@@ -3730,7 +3750,7 @@ cluster with `postRestartJob.enabled: true`.
      the failure) and the next reconcile deletes and re-creates the FAILED
      Job under the same name/checksum. A Job that SUCCEEDED is never
      re-created this way, even if you edit one of those three knobs
-     afterward — that would reintroduce the pre-PR over-trigger. If the Job
+     afterward — that would re-run a script that already succeeded. If the Job
      object has already been TTL-GC'd or manually deleted, this retry path
      is unavailable (its outcome is no longer observable) — use the escape
      hatch below instead.
@@ -3757,8 +3777,7 @@ cluster with `postRestartJob.enabled: true`.
    failure), so size this generously if your script's write volume is
    uncertain.
 7. **Dragonfly's `securityContext`/`podSecurityContext` now MERGE instead of
-   REPLACE, matching the Job's behavior (item 2 above).** This closes the
-   follow-up tracked by a previous release of this guide.
+   REPLACE, matching the Job's behavior (item 2 above).**
    `spec.dragonfly.podSecurityContext` / `spec.dragonfly.containerSecurityContext`
    are now handled by `mergeDragonflyPodSecurityContext`/
    `mergeDragonflyContainerSecurityContext` in
@@ -3800,9 +3819,8 @@ cluster with `postRestartJob.enabled: true`.
    `runAsNonRoot: true`), you must now set that field explicitly (e.g.
    `runAsNonRoot: false`) to get the old effective result.
 
-   **(Fix-round follow-up, post-initial-release) — the escape hatch now
-   genuinely works, at BOTH scopes.** The initial merge behavior above left
-   a gap: dragonfly's container-level default *pins*
+   **The `runAsNonRoot: false` escape hatch works at both scopes.** The
+   merge alone would leave a gap: dragonfly's container-level default *pins*
    `runAsNonRoot`/`runAsUser`/`runAsGroup: 999` (unlike the Job's container
    default, which leaves `runAsUser`/`runAsNonRoot` unset), and
    container-scope security-context fields always override the pod-scope
@@ -3811,19 +3829,17 @@ cluster with `postRestartJob.enabled: true`.
    `runAsNonRoot` — always merged against the inherited container-scope
    `runAsNonRoot: true` default, no matter what `podSecurityContext` said,
    rendering the kubelet-rejected `{runAsUser: 0, runAsNonRoot: true}` pair.
-   `mergeDragonflyContainerSecurityContext` now carries the same kind of
+   `mergeDragonflyContainerSecurityContext` therefore carries the same kind of
    post-merge fixup the Job's pod-scope merge already had (see item 2):
    if you set `containerSecurityContext.runAsUser: 0` without also setting
    `containerSecurityContext.runAsNonRoot`, the inherited `runAsNonRoot: true`
    default is dropped, so `podSecurityContext.runAsNonRoot: false` (or an
-   explicit `containerSecurityContext.runAsNonRoot: false`) now actually
-   takes effect and renders a startable container. Setting
-   `runAsNonRoot: false` at EITHER scope (container or pod) now works as
-   the escape hatch it was always documented to be.
+   explicit `containerSecurityContext.runAsNonRoot: false`) takes effect and
+   renders a startable container. Setting `runAsNonRoot: false` at either
+   scope (container or pod) works as the escape hatch.
 
-   **Corrected claim — "only the fields you set are overridden" was
-   incomplete; here is the exact projected field set.** The paragraph above
-   is true of the MERGE step, but the merge result is not what reaches the
+   **Only a fixed set of fields reaches the Dragonfly CR.** "Only the fields
+   you set are overridden" is true of the MERGE step, but the merge result is not what reaches the
    Dragonfly CR verbatim: `BuildDragonfly`'s `buildPodSecurityContext`/
    `buildSecurityContext` (`internal/resources/dragonfly.go`) project only a
    FIXED WHITELIST of fields onto the emitted `spec.podSecurityContext` /
@@ -3836,11 +3852,10 @@ cluster with `postRestartJob.enabled: true`.
    (e.g. `seccompProfile`, `capabilities`, `sysctls`) is accepted by the CRD
    schema (the Go API type embeds the full upstream `corev1.SecurityContext`/
    `PodSecurityContext`) and survives the merge step internally, but is
-   **silently NOT propagated** to the rendered Dragonfly CR — a pre-existing
-   projection gap, not something this fix-round changed; tracked as a
-   follow-up. **This supersedes the previous "plain list fields still
-   REPLACE wholesale, not union" caveat**: `capabilities.drop` specifically
-   is currently discarded entirely for Dragonfly (it is outside the
+   **silently NOT propagated** to the rendered Dragonfly CR — a known
+   limitation of the projection. **For Dragonfly this replaces the Job's
+   "plain list fields REPLACE wholesale, not union" caveat**:
+   `capabilities.drop` specifically is discarded entirely for Dragonfly (it is outside the
    whitelist above), not merely subject to the Job's list-replace caveat —
    there is no Dragonfly hardened `capabilities.drop` default to replace or
    union with in the first place.
@@ -3857,34 +3872,26 @@ cluster with `postRestartJob.enabled: true`.
    ownership regardless of container-scope settings.) A direct consequence:
    **`spec.dragonfly.podSecurityContext.runAsUser: 0` with `runAsNonRoot`
    left unset is now REJECTED at admission for any NEW or CHANGED spec.**
-   **Corrected history (round-2 review):** an earlier revision of this
-   entry claimed this shape "was previously silently accepted and
-   self-healed at build time" — that is false; the pre-merge (`main`)
-   builder had no self-heal at all. Before this merge-semantics change,
-   `spec.dragonfly.podSecurityContext` (when non-nil) fully REPLACED the
-   hardened default wholesale, so a pod-scope `runAsUser: 0` request
+   Before this release, a non-nil `spec.dragonfly.podSecurityContext` fully
+   REPLACED the hardened default, so a pod-scope `runAsUser: 0` request
    rendered EXACTLY as the user wrote it — `{runAsUser: 0}`, with no
-   `runAsNonRoot` key at all, because the default `runAsNonRoot: true` was
-   never in the picture to merge against in the first place. The real delta
-   introduced by the merge change (item 7 above) is that the default now
-   merges in ALONGSIDE a user's uid0 request and re-introduces the
-   kubelet-invalid `{0, true}` pair — a regression the merge change created,
-   not a pre-existing self-heal it removed. A later fix-round restored a
-   build-time fixup in `mergeDragonflyPodSecurityContext` (now cross-scope
-   aware — see the next paragraph) specifically to keep GRANDFATHERED specs
-   (ones that reach the builder without going through this admission check,
-   via the update-ratchet or a bypassed webhook) rendering at that same
-   `main`-branch parity, rather than newly breaking on the merge change.
-   Since a pod-scope-only root request can never grant a real capability for
-   the dragonfly container itself (only for other sidecars, silently), there
-   was no legitimate NEW case to preserve at admission time, so the webhook
-   requires you to acknowledge the choice explicitly (`runAsNonRoot: false`
-   at either scope) rather than masking it. The update-ratchet (see item 9)
-   still grandfathers a pre-existing pod-scope-`runAsUser: 0` CR unchanged
-   on an unrelated update.
+   `runAsNonRoot` key at all. With the merge (item 7 above), the default
+   `runAsNonRoot: true` would merge in ALONGSIDE a user's uid 0 request and
+   produce the kubelet-invalid `{0, true}` pair. A build-time fixup in
+   `mergeDragonflyPodSecurityContext` (cross-scope aware — see the next
+   paragraph) prevents that for GRANDFATHERED specs (ones that reach the
+   builder without going through this admission check, via the
+   update-ratchet or a bypassed webhook), so they keep rendering as they did
+   before this release. Since a pod-scope-only root request can never grant
+   a real capability for the dragonfly container itself (only for other
+   sidecars, silently), the webhook requires you to acknowledge the choice
+   explicitly on a new or changed spec (`runAsNonRoot: false` at either
+   scope) rather than masking it. The update-ratchet (see item 9) still
+   grandfathers a pre-existing pod-scope-`runAsUser: 0` CR unchanged on an
+   unrelated update.
 
-   **The build-time fixup restored above is now CROSS-SCOPE AWARE (round-2
-   fix), not just pod-scope-keyed.** `mergeDragonflyPodSecurityContext` also
+   **The build-time fixup is CROSS-SCOPE AWARE, not just pod-scope-keyed.**
+   `mergeDragonflyPodSecurityContext` also
    drops the pod-level `runAsNonRoot` default when the user's
    `containerSecurityContext` alone sets `runAsUser: 0` with its own
    `runAsNonRoot` left unset — otherwise the container-scope fixup (which
@@ -3893,9 +3900,9 @@ cluster with `postRestartJob.enabled: true`.
    broken pair one level up. This fixup is deliberately NOT applied when the
    user's own `podSecurityContext` is `nil`: that legacy shape
    (`containerSecurityContext` uid0 alone, no `podSecurityContext` at all)
-   already rendered the broken `{0, true}` pair on `main` too (full-replace
-   only ever protected a non-nil user `podSecurityContext`), so leaving it
-   broken is the correct parity outcome, not a regression to fix here. An
+   already rendered the broken `{0, true}` pair before this release
+   (full-replace only ever protected a non-nil user `podSecurityContext`),
+   so it keeps rendering as it did. An
    explicit user `runAsNonRoot` value at either scope is never touched by
    this fixup.
 
@@ -3904,14 +3911,14 @@ cluster with `postRestartJob.enabled: true`.
    `{runAsUser, runAsNonRoot}` pair resolves to `{0, true}` (container-scope
    value falling back to pod-scope, mirroring item 9 below) — set
    `runAsNonRoot: false` (container or pod scope) to acknowledge running as
-   root and pass validation. **Round-2 correction to the opt-out rule:** an
+   root and pass validation. **Which scope's opt-out counts:** an
    opt-out is only a valid acknowledgment from the SCOPE THAT PRODUCED the
    effective root request, or from pod scope (which always inherits down to
    every container that sets nothing of its own). A pod-scope
    `runAsNonRoot: false` opt-out is therefore always accepted, regardless of
    which scope's `runAsUser: 0` triggered the check — but a CONTAINER-scope
    `runAsNonRoot: false` opt-out is accepted only when the root request
-   itself came from that same container scope; it can no longer mask a
+   itself came from that same container scope; it cannot mask a
    POD-scope `runAsUser: 0` request, since other sidecars/extra containers
    in the pod that set nothing of their own still silently inherit the
    pod-scope pair regardless of what this one container opted out of.
@@ -3940,10 +3947,10 @@ cluster with `postRestartJob.enabled: true`.
    `runAsUser: 0`; stored specs are unaffected until their
    `securityContext`/`podSecurityContext` fields change (update-ratchet).
 
-   **OnDelete recovery — an upgrade to this fix-round does NOT, by itself,
-   heal an already-crashlooping Dragonfly instance.** If a Dragonfly pod is
-   already crashlooping because it lost `fsGroup: 999` under the pre-item-7
-   full-replace bug (see the ownership hazard described above), upgrading
+   **OnDelete recovery — upgrading does NOT, by itself, heal an
+   already-crashlooping Dragonfly instance.** If a Dragonfly pod is
+   already crashlooping because it lost `fsGroup: 999` under the earlier
+   full-replace behavior (see the ownership hazard described above), upgrading
    the operator corrects what the CONTROLLER will render for the Dragonfly
    CR's `spec.podSecurityContext` going forward, but the Dragonfly
    StatefulSet's `updateStrategy` is `OnDelete` — existing pods are NOT
@@ -3968,7 +3975,7 @@ cluster with `postRestartJob.enabled: true`.
      always applies when `containerSecurityContext.runAsUser: 0` is set with
      `runAsNonRoot` left unset — this is unconditional, not
      grandfathered-only.
-   - `mergeDragonflyPodSecurityContext`'s cross-scope fixup (round-2), which
+   - `mergeDragonflyPodSecurityContext`'s cross-scope fixup, which
      covers a `podSecurityContext.runAsUser: 0` request and a
      `containerSecurityContext.runAsUser: 0`-with-unset-`runAsNonRoot`
      request, as long as the user's own `podSecurityContext` is non-nil.
@@ -3991,9 +3998,8 @@ cluster with `postRestartJob.enabled: true`.
      invalid-pair-as-written category.
    - **The legacy `containerSecurityContext` uid0-alone shape with
      `podSecurityContext` entirely `nil`** stays exactly as kubelet-broken
-     with the webhook bypassed as it was on `main` before this fix-round —
-     see the "Corrected history" note above for why this is intentional
-     parity, not a residual bug.
+     with the webhook bypassed as it was before this release — see the
+     cross-scope fixup paragraph above.
 
    Ensure the webhook is actually installed and Ready before relying on a
    Dragonfly `runAsUser: 0` spec being caught at admission time; the builder
@@ -4008,11 +4014,9 @@ cluster with `postRestartJob.enabled: true`.
    overloaded key. `krakend.io/checksum-config` keeps its original meaning
    (the raw, invertible krakend.json config checksum — traceable back to a
    config revision); a new `krakend.io/checksum-postrestart` carries the
-   combined identity checksum that drives Job naming/idempotency. If any
-   external tooling was reading `krakend.io/checksum-config` off the Job
-   (not the Deployment) expecting the combined value from an earlier
-   pre-release of this change, update it to read
-   `krakend.io/checksum-postrestart` instead.
+   combined identity checksum that drives Job naming/idempotency. External
+   tooling that needs the combined value off the Job (not the Deployment)
+   reads `krakend.io/checksum-postrestart`.
 9. **The admission webhook now hard-rejects `postRestartJob` specs whose
    EFFECTIVE `{runAsUser, runAsNonRoot}` pair resolves to `{0, true}`**
    (container-scope value falling back to pod-scope, exactly as the
@@ -4033,31 +4037,28 @@ cluster with `postRestartJob.enabled: true`.
    recreated) or a deliberate edit to `securityContext`/`podSecurityContext`
    on a CR carrying this shape.
 
-   **Round-2 correction to the opt-out rule (shared with Dragonfly's item 7
-   above — both scopes use the same `validateRunAsRootConflict` helper):**
+   **Which scope's opt-out counts (shared with Dragonfly's item 7 above —
+   both use the same `validateRunAsRootConflict` helper):**
    a pod-scope `runAsNonRoot: false` opt-out is always accepted, regardless
    of which scope's `runAsUser: 0` triggered the check (pod scope inherits
    down to every container that sets nothing of its own). A container-scope
    `runAsNonRoot: false` opt-out is accepted only when the effective
-   `runAsUser: 0` itself came from that same container scope — it no longer
-   masks a pod-scope-originated root request on its own. In practice this
+   `runAsUser: 0` itself came from that same container scope — it does not
+   mask a pod-scope-originated root request on its own. In practice this
    rarely changes an outcome for `postRestartJob` specifically, since the
    Job has only a single container: the pod-scope-unset self-heal carve-out
    (`allowPodScopeUnsetSelfHeal: true`, see the builder-fixup paragraph
    below) already admits the common pod-scope-root-with-unset-`runAsNonRoot`
    shape through a different path. It matters for the self-contradictory
    edge case of an EXPLICIT pod-scope `runAsNonRoot: true` alongside a
-   container-scope `runAsNonRoot: false` opt-out — that combination is now
-   rejected instead of silently masked.
+   container-scope `runAsNonRoot: false` opt-out — that combination is
+   rejected.
 
    **This protection exists ONLY in the ValidatingWebhookConfiguration —
    it is silently bypassed whenever the webhook isn't actively
    enforcing:** `webhooks.enabled: false` in the Helm chart, cert-manager
    absent (the webhook's serving certificate never issues, so the webhook
-   pod never becomes Ready), or plain webhook pod downtime. (Note:
-   `make deploy`, the Kustomize path, DOES install the webhook by
-   default — this is not a Kustomize-vs-Helm default gap, only an
-   "is the webhook actually reachable and Ready" gap.) When the webhook
+   pod never becomes Ready), or plain webhook pod downtime. When the webhook
    isn't enforcing, the ONLY remaining protection against `runAsUser: 0`
    hanging the Job pod Pending until `activeDeadlineSeconds` expires is
    the runtime builder fixup in `internal/resources/job.go`
@@ -4067,9 +4068,8 @@ cluster with `postRestartJob.enabled: true`.
    true` case. Ensure the webhook is actually installed and Ready before
    relying on `runAsUser: 0` being caught at admission time.
 
-   **Ratchet correction (round 4):** the ratchet above only ever applies to
-   a previously-**enabled** spec. A spec stored with `postRestartJob.
-   enabled: false` (whatever its `securityContext`/`podSecurityContext`
+   **The ratchet applies only to a previously-enabled spec.** A spec
+   stored with `postRestartJob.enabled: false` (whatever its `securityContext`/`podSecurityContext`
    happened to contain — it was never validated, since a disabled Job never
    reaches this check) does NOT grandfather those fields when a later
    update flips `enabled: true`; that update gets the full
@@ -4078,55 +4078,43 @@ cluster with `postRestartJob.enabled: true`.
    `runAsNonRoot: false` escape hatch, set `runAsNonRoot: false` (or remove
    `runAsUser: 0`) before enabling it, or the update will be rejected.
 
-10. **`Image` and `serviceAccountName` are now also hashed at their
-    EFFECTIVE (post-default) value, not the raw spec field, in the Job
-    identity checksum (round 4 correction).** Item 3 above already listed
-    `image` and `serviceAccountName` as checksum inputs; what changed here
-    is a bug in *how* they were hashed. Round 3 normalized `command` and
-    `workingDir` to their effective values so "unset" and "explicitly set to
-    the documented default" converge on one checksum — round 3 missed
-    `image` (`DefaultPostRestartJobImage`, `bash:5.2`) and
-    `serviceAccountName` (defaults to the gateway's own name). Before this
-    fix, a gateway with `postRestartJob.image` or `.serviceAccountName`
-    unset that later had the value written explicitly to its documented
-    default (e.g. by a GitOps tool normalizing manifests, or a user being
-    explicit) minted a spurious new checksum/Job name and re-ran the script
-    even though the rendered Job was byte-identical. This is now fixed the
-    same way `command`/`workingDir` were.
+10. **`command`, `workingDir`, `image` and `serviceAccountName` are hashed
+    at their EFFECTIVE (post-default) value, not the raw spec field, in the
+    Job identity checksum.** Item 3 above lists them as checksum inputs;
+    this item is about *how* they are hashed. "Unset" and "explicitly set to
+    the documented default" converge on one checksum: `image` defaults to
+    `DefaultPostRestartJobImage` (`bash:5.2`) and `serviceAccountName` to the
+    gateway's own name. So a gateway with `postRestartJob.image` or
+    `.serviceAccountName` unset that later has the value written explicitly
+    to its documented default (e.g. by a GitOps tool normalizing manifests,
+    or a user being explicit) does not mint a new checksum/Job name or re-run
+    the script, since the rendered Job is byte-identical.
 
-    **Steady state, once a gateway is already running on this fixed
+    **Steady state, once a gateway is already running on this
     version:** no action needed. Toggling `image`/`serviceAccountName`
     between unset and "explicitly set to the documented default" is a
     one-time convergence, not a re-trigger — the checksum is the same
     either way.
 
-    **Upgrade transition, for a gateway coming from <= v0.13.3 with
-    `image`/`serviceAccountName` left unset:** the claim above does NOT
-    apply unchanged. This fix changes WHICH new checksum gets computed
-    during the mandatory upgrade-time run already described in item 3 above
-    (raw-vs-effective hashing of the unset field feeds a different combined
-    checksum than it would have without this fix). It does not change HOW
-    MANY TIMES the script runs — item 3's "runs its script exactly once
-    immediately after the new operator starts" already accounts for every
-    gateway on this upgrade path, including this one; this fix only changes
-    which checksum that single mandatory run lands on, still exactly once.
+    **Upgrade transition, for a gateway coming from <= v0.13.3:** this
+    hashing is part of the new combined checksum, so it only decides which
+    checksum the mandatory upgrade-time run described in item 3 lands on.
+    The script still runs exactly once.
 
-    **Standing rule going forward:** any default value consumed by one of
-    the `effective*` helpers in `internal/resources/job.go`
+    **Future default changes re-run the Job.** Any default value consumed by
+    one of the `effective*` helpers in `internal/resources/job.go`
     (`effectivePostRestartCommand`, `effectivePostRestartImage`,
     `effectivePostRestartWorkingDir`, `effectivePostRestartServiceAccountName`)
-    is part of the Job identity checksum. TWO kinds of change are fleet-wide
-    re-triggers for every gateway that left the field unset, and BOTH must
-    add an upgrade-guide entry here, the same way this entry documents this
-    release's fixes: (1) changing one of those default values in a future
-    release (not just adding a new field); (2) switching a field's hash
+    is part of the Job identity checksum. Two kinds of change re-run the Job
+    once for every gateway that left the field unset, and a release that
+    makes one says so in this guide: (1) changing one of those default
+    values (not just adding a new field); (2) switching a field's hash
     policy between RAW and EFFECTIVE — i.e. changing whether "unset" and
-    "explicitly set to the default" converge on one checksum — which has the
-    same fleet-wide shape as (1) even though no default value changed, since
-    it changes which checksum an unset field's gateway computes on next
-    reconcile. This item 10 fix is itself an instance of (2), not (1) — see
-    `internal/resources/job.go`'s RULE comment above `DefaultPostRestartJobImage`
-    for the code-side statement of this same scope.
+    "explicitly set to the default" converge on one checksum — even though
+    no default value changed, since it changes which checksum an unset
+    field's gateway computes on next reconcile. The comment above
+    `DefaultPostRestartJobImage` in `internal/resources/job.go` states the
+    same rule in the code.
 
 11. **Removing a `postRestartJob` knob override (`activeDeadlineSeconds`,
     `backoffLimit`, `tmpSizeLimit`) is invisible to the retry/re-trigger

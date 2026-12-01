@@ -30,7 +30,7 @@ import (
 
 	"k8s.io/apimachinery/pkg/types"
 
-	"github.com/mycarrier-devops/krakend-operator/internal/renderer"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/renderer"
 )
 
 // Verdict is the outcome of a check. OK is false when the config is invalid;

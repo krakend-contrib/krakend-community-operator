@@ -29,8 +29,8 @@ import (
 	"github.com/prometheus/client_golang/prometheus"
 	otellog "go.opentelemetry.io/otel/log"
 
-	"github.com/mycarrier-devops/krakend-operator/internal/telemetry"
-	"github.com/mycarrier-devops/krakend-operator/internal/telemetry/telemetrytest"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/telemetry"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/telemetry/telemetrytest"
 )
 
 // flushTelemetry runs when the log pipeline is the thing being shut down, so

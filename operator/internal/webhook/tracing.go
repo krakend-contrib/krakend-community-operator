@@ -28,7 +28,7 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/webhook/admission"
 
-	"github.com/mycarrier-devops/krakend-operator/internal/tracing"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/tracing"
 )
 
 // tracedValidator wraps a validator so each admission decision is a span

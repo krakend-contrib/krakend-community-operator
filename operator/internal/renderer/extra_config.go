@@ -19,7 +19,7 @@ package renderer
 import (
 	"encoding/json"
 
-	v1alpha1 "github.com/mycarrier-devops/krakend-operator/api/v1alpha1"
+	v1alpha1 "github.com/krakend-contrib/krakend-community-operator/operator/api/v1alpha1"
 )
 
 // buildBackendExtraConfig merges backend extra_config from policy and inline sources.

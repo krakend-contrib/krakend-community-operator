@@ -24,7 +24,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/mycarrier-devops/krakend-operator/api/v1alpha1"
+	"github.com/krakend-contrib/krakend-community-operator/operator/api/v1alpha1"
 )
 
 func TestDereferenceParameters_InlinesLocalRefs(t *testing.T) {

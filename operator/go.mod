@@ -1,4 +1,4 @@
-module github.com/mycarrier-devops/krakend-operator
+module github.com/krakend-contrib/krakend-community-operator/operator
 
 go 1.26.0
 

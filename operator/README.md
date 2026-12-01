@@ -1,4 +1,4 @@
-# KrakenD Operator — Development Guide
+# Community Kubernetes Operator for KrakenD — Development Guide
 
 This directory contains the operator source code, built with [controller-runtime](https://github.com/kubernetes-sigs/controller-runtime) and [controller-gen](https://github.com/kubernetes-sigs/controller-tools).
 
@@ -99,7 +99,7 @@ needs `--take-ownership`, and under Helm 4 also `--force-conflicts`.
 ```bash
 helm upgrade --install krakend-operator ../charts/krakend-operator \
   -n krakend-operator-system --create-namespace \
-  --set image.repository=ghcr.io/mycarrier-devops/krakend-operator --set image.tag=<tag>
+  --set image.repository=ghcr.io/krakend-contrib/krakend-community-operator --set image.tag=<tag>
 helm uninstall krakend-operator -n krakend-operator-system   # Leaves the CRDs
 ```
 

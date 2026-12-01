@@ -1,0 +1,36 @@
+name: Bug report
+description: Report a problem with the community operator
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This operator is a **community project**, not developed, maintained or supported by KrakenD. Issues are handled by the project's maintainers on a best-effort basis.
+  - type: checkboxes
+    id: community
+    attributes:
+      label: Acknowledgement
+      options:
+        - label: I understand this operator is not supported by KrakenD and is not covered by KrakenD Enterprise support.
+          required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Operator chart version, KrakenD version and edition (CE/EE), Kubernetes version.
+      placeholder: "chart 0.15.0, KrakenD EE 2.13, Kubernetes 1.33"
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you expected, what happened instead, and the Custom Resources involved (redact secrets).
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Operator logs and resource status
+      description: Relevant operator logs and `kubectl describe` output of the affected resources.
+      render: shell

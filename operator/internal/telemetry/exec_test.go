@@ -26,8 +26,8 @@ import (
 
 	"go.opentelemetry.io/otel/codes"
 
-	"github.com/mycarrier-devops/krakend-operator/internal/telemetry"
-	"github.com/mycarrier-devops/krakend-operator/internal/tracing/tracingtest"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/telemetry"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/tracing/tracingtest"
 )
 
 // exitingExecutor runs `sh -c "exit <code>"` whatever it is asked to run.

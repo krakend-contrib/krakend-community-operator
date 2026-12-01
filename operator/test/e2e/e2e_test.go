@@ -30,7 +30,7 @@ import (
 	. "github.com/onsi/ginkgo/v2" //nolint:revive,staticcheck // dot-import required by Ginkgo DSL
 	. "github.com/onsi/gomega"    //nolint:revive,staticcheck // dot-import required by Gomega DSL
 
-	"github.com/mycarrier-devops/krakend-operator/test/utils"
+	"github.com/krakend-contrib/krakend-community-operator/operator/test/utils"
 )
 
 // namespace where the project is deployed in

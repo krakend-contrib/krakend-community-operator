@@ -50,7 +50,7 @@ func TestMergeDragonflyContainerSecurityContext_NilUserUsesHardenedDefaults(t *t
 }
 
 // TestMergeDragonflyPodSecurityContext_FSGroupPreservedOnPartialOverride is
-// the headline regression test for this fix: a user setting ONLY
+// the headline regression test for partial overrides: a user setting ONLY
 // runAsUser in spec.dragonfly.podSecurityContext must NOT lose the
 // hardened fsGroup:999 default (or runAsNonRoot:true / runAsGroup:999) —
 // previously this was a full-replace, discarding fsGroup:999 and creating

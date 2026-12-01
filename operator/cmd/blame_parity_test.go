@@ -45,14 +45,14 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 
-	v1alpha1 "github.com/mycarrier-devops/krakend-operator/api/v1alpha1"
-	"github.com/mycarrier-devops/krakend-operator/internal/configcheck"
-	"github.com/mycarrier-devops/krakend-operator/internal/controller"
-	"github.com/mycarrier-devops/krakend-operator/internal/fieldindex"
-	"github.com/mycarrier-devops/krakend-operator/internal/renderer"
-	"github.com/mycarrier-devops/krakend-operator/internal/resources"
-	licenseutil "github.com/mycarrier-devops/krakend-operator/internal/util/license"
-	"github.com/mycarrier-devops/krakend-operator/internal/webhook"
+	v1alpha1 "github.com/krakend-contrib/krakend-community-operator/operator/api/v1alpha1"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/configcheck"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/controller"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/fieldindex"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/renderer"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/resources"
+	licenseutil "github.com/krakend-contrib/krakend-community-operator/operator/internal/util/license"
+	"github.com/krakend-contrib/krakend-community-operator/operator/internal/webhook"
 )
 
 // judgingExecutor stands in for the krakend binary: it reads the config named
@@ -190,8 +190,8 @@ func tenantEndpoint(ns, name, path, host string) *v1alpha1.KrakenDEndpoint {
 	}
 }
 
-// TestBlame_AdmissionAndTheControllerAgree runs the review rounds'
-// attribution attacks through both paths over one checker. An attacker's
+// TestBlame_AdmissionAndTheControllerAgree runs known attribution attacks
+// through both paths over one checker. An attacker's
 // stored endpoint makes its own check print text naming the victim's route.
 // Each object is judged on its own, so the text reaches only the attacker's
 // own verdict. The victim is served and can be written, and admission reaches

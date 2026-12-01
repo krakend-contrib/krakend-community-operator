@@ -22,8 +22,7 @@ import (
 _spec: _
 
 // _env selects the deployment environment. Custom CUE definitions can
-// branch on this value for per-environment host resolution, matching
-// the #internalHost.dev/preprod/prod pattern from KrakenD-SwaggerParse.
+// branch on this value for per-environment host resolution.
 _env: string | *"dev"
 
 // _httpMethods lists recognized OpenAPI HTTP methods.
@@ -39,7 +38,7 @@ _httpMethods: ["get", "post", "put", "delete", "patch", "head", "options", "trac
 _defaultHost: string | *"http://localhost"
 
 // _defaultTimeout is the endpoint timeout. Per-operation overrides can set
-// endpoint_def.timeout in the spec data (matching SwaggerParse behavior).
+// endpoint_def.timeout in the spec data.
 _defaultTimeout: "3s"
 
 // _defaultAuth controls whether Authorization and X-MC-Api-Key headers are
@@ -48,7 +47,7 @@ _defaultTimeout: "3s"
 _defaultAuth: true
 
 // _defaultRateLimit holds default rate limit configuration for router-level
-// rate limiting, matching KrakenD-SwaggerParse's default values.
+// rate limiting.
 _defaultRateLimit: {
 	every:    "2s"
 	max_rate: 10
@@ -64,7 +63,7 @@ endpoint: {
 			for _verb, _op in _pathItem {
 				if list.Contains(_httpMethods, _verb) {
 					// Support path rewrite: if the operation defines a rewrite
-					// field, use it as the endpoint path (SwaggerParse pattern).
+					// field, use it as the endpoint path.
 					let _endpointPath = *_op.rewrite | _path
 					let _timeout = *_op.timeout | _defaultTimeout
 					let _auth = *_op.authorization | _defaultAuth
@@ -125,8 +124,7 @@ endpoint: {
 							},
 						]
 
-						// Extra config: rate limiting + OpenAPI documentation,
-						// matching KrakenD-SwaggerParse's extra_config structure.
+						// Extra config: rate limiting + OpenAPI documentation.
 						extraConfig: {
 							"qos/ratelimit/router": {
 								every:    [if _rateLimit.every != _|_ {_rateLimit.every}, "2s"][0]

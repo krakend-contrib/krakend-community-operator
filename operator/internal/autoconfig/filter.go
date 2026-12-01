@@ -22,7 +22,7 @@ package autoconfig
 import (
 	"strings"
 
-	v1alpha1 "github.com/mycarrier-devops/krakend-operator/api/v1alpha1"
+	v1alpha1 "github.com/krakend-contrib/krakend-community-operator/operator/api/v1alpha1"
 )
 
 // Filter applies include/exclude rules to CUE evaluator output entries.
