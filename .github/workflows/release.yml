@@ -15,11 +15,16 @@ permissions:
 
 env:
   REGISTRY: ghcr.io
-  IMAGE_NAME: ${{ github.repository }}
+  # Hardcoded on purpose: a run from any other org fails instead of
+  # publishing the image under that org's namespace.
+  IMAGE_NAME: krakend-contrib/krakend-community-operator
 
 jobs:
   release:
     name: Release
+    # Releases publish a Helm repo on this org's GitHub Pages and an image
+    # under its GHCR namespace, so they only run from krakend-contrib.
+    if: github.repository_owner == 'krakend-contrib'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -55,7 +60,9 @@ jobs:
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
           labels: |
             org.opencontainers.image.version=${{ steps.version.outputs.new_version }}
-            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.source=https://github.com/krakend-contrib/krakend-community-operator
+            org.opencontainers.image.title=Community Kubernetes Operator for KrakenD
+            org.opencontainers.image.description=Community-maintained. Not developed, maintained or supported by KrakenD.
           platforms: linux/amd64
           build-args: |
             VERSION=${{ steps.version.outputs.new_version }}
@@ -103,7 +110,9 @@ jobs:
           tag_name: ${{ steps.version.outputs.new_tag }}
           name: ${{ steps.version.outputs.new_tag }}
           body: |
-            ## KrakenD Operator ${{ steps.version.outputs.new_tag }}
+            ## Community Kubernetes Operator for KrakenD ${{ steps.version.outputs.new_tag }}
+
+            > Community project. Not developed, maintained or supported by KrakenD, and not covered by KrakenD Enterprise support. See [SUPPORT.md](https://github.com/krakend-contrib/krakend-community-operator/blob/main/SUPPORT.md).
 
             ${{ steps.version.outputs.changelog }}
 
@@ -116,9 +125,9 @@ jobs:
             ### Helm Chart
 
             ```bash
-            helm repo add krakend-operator https://krakend.github.io/k8s-operator
+            helm repo add krakend-contrib https://krakend-contrib.github.io/krakend-community-operator
             helm repo update
-            helm install krakend-operator krakend-operator/krakend-operator \
+            helm install krakend-operator krakend-contrib/krakend-community-operator \
               --version ${{ steps.version.outputs.new_version }} \
               --namespace krakend-operator-system --create-namespace
             ```

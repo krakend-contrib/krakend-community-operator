@@ -1,13 +1,13 @@
 apiVersion: v2
-name: krakend-operator
-description: Kubernetes operator for managing KrakenD API Gateway instances declaratively via Custom Resources
+name: krakend-community-operator
+description: Community-maintained Kubernetes operator for KrakenD API Gateway. Not developed, maintained or supported by KrakenD.
 type: application
 version: 0.1.0
 appVersion: "0.0.1"
 kubeVersion: ">=1.33.0-0"
-home: https://github.com/krakend/k8s-operator
+home: https://github.com/krakend-contrib/krakend-community-operator
 sources:
-  - https://github.com/krakend/k8s-operator
+  - https://github.com/krakend-contrib/krakend-community-operator
 maintainers:
   - name: MyCarrier DevOps
     email: devops@mycarrier.com
@@ -16,5 +16,6 @@ keywords:
   - api-gateway
   - operator
   - api-management
+  - community
   - openapi
 icon: ""

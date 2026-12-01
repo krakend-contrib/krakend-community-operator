@@ -1,4 +1,4 @@
-# KrakenD Operator — Application Architecture
+# Community Kubernetes Operator for KrakenD — Application Architecture
 
 > **Version:** 0.1.0-draft
 > **Date:** 2026-04-03

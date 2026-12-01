@@ -1,6 +1,11 @@
-# KrakenD Operator Helm Chart
+# Community Kubernetes Operator for KrakenD — Helm Chart
 
-Installs the [KrakenD Operator](https://github.com/krakend/k8s-operator) for managing KrakenD API Gateway instances on Kubernetes via Custom Resources.
+Installs the [Community Kubernetes Operator for KrakenD](https://github.com/krakend-contrib/krakend-community-operator), which manages KrakenD API Gateway instances on Kubernetes via Custom Resources.
+
+> [!IMPORTANT]
+> Community project. It is not developed, maintained or supported by KrakenD, and KrakenD Enterprise support does not cover it. See [SUPPORT.md](../../SUPPORT.md).
+
+The chart was published as `krakend-operator` from MyCarrier's Helm repository up to 0.14.x. It is now `krakend-community-operator` in the `krakend-contrib` repository. Resource names and labels did not change, so an existing release (named `krakend-operator`) upgrades in place from the new repository.
 
 ## Prerequisites
 
@@ -11,9 +16,9 @@ Installs the [KrakenD Operator](https://github.com/krakend/k8s-operator) for man
 ## Install
 
 ```bash
-helm repo add krakend-operator https://krakend.github.io/k8s-operator
+helm repo add krakend-contrib https://krakend-contrib.github.io/krakend-community-operator
 helm repo update
-helm install krakend-operator krakend-operator/krakend-operator -n krakend-operator-system --create-namespace
+helm install krakend-operator krakend-contrib/krakend-community-operator -n krakend-operator-system --create-namespace
 ```
 
 Migrating from `make deploy`: see the [upgrade guide](../../docs/upgrade-guide.md#unreleased--the-helm-chart-is-the-only-install-path).
@@ -25,7 +30,7 @@ operator:
 
 ```bash
 helm repo update
-helm upgrade krakend-operator krakend-operator/krakend-operator -n krakend-operator-system --version "$VERSION"
+helm upgrade krakend-operator krakend-contrib/krakend-community-operator -n krakend-operator-system --version "$VERSION"
 ```
 
 Do not apply the CRDs by hand. A release installed from chart 0.14.x or earlier,
@@ -44,7 +49,7 @@ See [values.yaml](values.yaml) for the full list of configurable parameters.
 | Parameter | Description | Default |
 |---|---|---|
 | `replicaCount` | Number of operator pods. More than one requires `leaderElection.enabled` | `2` |
-| `image.repository` | Operator image repository | `ghcr.io/krakend/k8s-operator` |
+| `image.repository` | Operator image repository | `ghcr.io/krakend-contrib/krakend-community-operator` |
 | `image.tag` | Operator image tag (defaults to chart appVersion) | `""` |
 | `leaderElection.enabled` | Enable leader election | `true` |
 | `podDisruptionBudget.enabled` | Create a PodDisruptionBudget (`maxUnavailable: 1`) when `replicaCount` > 1 | `true` |
@@ -187,7 +192,7 @@ The operator uses OpenTelemetry for its logs, traces and metrics.
 - **Node-local collector.** If a collector runs on every node, set `telemetry.otlp.nodeCollector.enabled=true` instead of an endpoint. The operator then reaches the collector on its node's IP and labels its telemetry with the node and pod. For a gRPC collector also set the port and protocol:
 
   ```bash
-  helm upgrade krakend-operator krakend-operator/krakend-operator -n krakend-operator-system --reuse-values \
+  helm upgrade krakend-operator krakend-contrib/krakend-community-operator -n krakend-operator-system --reuse-values \
     --set telemetry.otlp.nodeCollector.enabled=true \
     --set telemetry.otlp.nodeCollector.port=4317 \
     --set telemetry.otlp.protocol=grpc
